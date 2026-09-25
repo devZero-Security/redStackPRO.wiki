@@ -11,6 +11,10 @@ Or pull the published image:
     docker run -p 8000:8000 -v redstackpro-data:/data \
       ghcr.io/devzero-security/redstackpro:0.9.0
 
+The canvas listens on 8000 inside the container. To serve it on a different host
+port, change the left half of the mapping (`-p 8787:8000`), or set
+`REDSTACKPRO_PORT` for compose (`REDSTACKPRO_PORT=8787 docker compose up`).
+
 The image is the composition layer only. It carries no Terraform, Ansible, or cloud
 SDK, and never holds your credentials. You run the export it produces yourself.
 
@@ -31,6 +35,9 @@ The canvas is two processes, the API and the web app:
 
     redstackpro serve                    # http://127.0.0.1:8000
     cd frontend && npm install && npm run dev
+
+`redstackpro serve --port 8787` moves the API. Point the canvas dev server at it
+with `REDSTACKPRO_API=http://127.0.0.1:8787`.
 
 ## Your first topology
 
