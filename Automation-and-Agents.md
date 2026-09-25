@@ -12,7 +12,7 @@ your own agent operate it, at the same trust as the person who started it.
 
 ## What an agent reads
 
-- The document schema, at `schema/topology/` and at `GET /api/v1/registry/schema`.
+- The document schema, at `src/redstackpro/schema/topology/` and at `GET /api/v1/registry/schema`.
   The canvas renders its own forms from this rather than hardcoding fields.
 - The vocabulary, at `GET /api/v1/registry/palette`, `/registry/providers` and
   `/registry/roles`: the node kinds, providers and edge roles that exist.
@@ -33,7 +33,7 @@ your own agent operate it, at the same trust as the person who started it.
    refuses a document that still has errors.
 6. Run the export yourself. redStackPRO holds no cloud credentials.
 
-The same loop runs from a shell with `tools/validate.py` and `tools/compile.py`,
+The same loop runs from a shell with `redstackpro validate` and `redstackpro compile`,
 which read a topology and write the export without the API.
 
 ## Identity today

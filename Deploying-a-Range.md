@@ -29,7 +29,7 @@ validator says so with `RDR001`.
 Supply a domain you control, either in the canvas inspector before you compile, or on
 the command line:
 
-    python tools/compile.py <template> --hostname your-domain.example -o export
+    redstackpro compile <template> --hostname your-domain.example -o export
 
 After apply, create the A record the briefing names, pointing your subdomain at the
 redirector's address. See [[Redirectors and Cover Stories]].

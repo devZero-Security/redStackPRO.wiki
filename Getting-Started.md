@@ -50,7 +50,7 @@ with `REDSTACKPRO_API=http://127.0.0.1:8787`.
 
 Compile a shipped template from the command line with the same compiler:
 
-    python tools/compile.py frontend/public/goad/goad-light.json -o export
+    redstackpro compile frontend/public/goad/goad-light.json -o export
 
 ## What the export contains
 

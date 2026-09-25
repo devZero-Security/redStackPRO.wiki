@@ -43,4 +43,4 @@ permits none, which would read as exposed and deploy as unreachable.
 Shipped examples that carry a redirector arrive one field short on purpose (see
 `RDR001`). Pass a domain you control:
 
-    python tools/compile.py <template> --hostname your-domain.example -o export
+    redstackpro compile <template> --hostname your-domain.example -o export
