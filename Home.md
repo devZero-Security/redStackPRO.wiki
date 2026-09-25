@@ -1,43 +1,83 @@
+<!-- markdownlint-disable MD033 MD041 -->
+
 ![redStackPRO: red team infrastructure and cyber ranges](banner.png)
 
-# redStackPRO
+<p align="center">
+  <img src="https://img.shields.io/badge/license-MIT-3B9EFF" alt="MIT license">
+  <img src="https://img.shields.io/badge/version-0.9.0-CF2127" alt="version 0.9.0">
+  <img src="https://img.shields.io/badge/providers-GCP%20%7C%20AWS-3B9EFF" alt="providers GCP and AWS">
+  <img src="https://img.shields.io/badge/status-pre--release-A97BFF" alt="status pre-release">
+  <img src="https://img.shields.io/badge/exports-Terraform%20%2B%20Ansible-844FBA?logo=terraform&logoColor=white" alt="Terraform and Ansible">
+</p>
 
-Visual composition for red team infrastructure and cyber ranges.
+# redStackPRO Wiki
 
-redStackPRO is a web canvas where you build infrastructure as a topology, then
-export a complete, runnable working directory of Terraform and Ansible. You run it
-from your own machine. redStackPRO never holds your cloud credentials.
+> A visual canvas for red team infrastructure and cyber ranges. Compose a topology,
+> export a complete, runnable working directory of Terraform and Ansible, and deploy
+> it from your own machine. **redStackPRO never holds your cloud credentials.**
 
-It is a validation range for TTPs and tooling at production-operations level. It is
-a place to practice for real operations, not a course to learn them. The shipped
+redStackPRO is a validation range for TTPs and tooling at production-operations level.
+It is a place to practice for real operations, not a course to learn them. The shipped
 labs come with their solutions, because those are operator validation references.
 
-## Status
+> [!IMPORTANT]
+> **The export is the boundary.** The canvas generates files; you run them under your
+> own credentials. redStackPRO never deploys anything and never holds a secret.
 
-Pre-release. The topology schema is still moving. The pipeline works end to end: a
+---
+
+## 🚀 Start here
+
+| Step | Page | What you do |
+| ---- | ---- | ----------- |
+| 1 | **[[Getting Started]]** | Run the canvas in Docker or from source, build your first topology |
+| 2 | **[[Concepts]]** | The canvas, the topology, and the export-only model |
+| 3 | **[[Deploying a Range]]** | The SSH key, the variables, and the deploy flow |
+| 4 | **[[Providers]]** | The GCP, AWS, Azure, Proxmox and ESXi support matrix |
+| 5 | **[[Labs]]** | The shipped ranges and what each one teaches |
+
+> [!TIP]
+> Driving it from code or your own choice of agent? See **[[Automation and Agents]]**.
+
+---
+
+## 🧭 Status
+
+Pre-release, and the topology schema is still moving. The pipeline works end to end: a
 topology compiles to Terraform and Ansible, and the export deploys.
 
-- GCP and AWS are the supported providers, tested end to end for both target ranges
-  and attack infrastructure.
-- Azure, Proxmox and ESXi are on the roadmap. See [[Providers]].
+- **GCP and AWS** are supported and tested end to end, for both target ranges and
+  attack infrastructure.
+- **Azure, Proxmox and ESXi** are on the roadmap. See [[Providers]].
 
-## Start here
-
-- [[Getting Started]] to install and build your first topology.
-- [[Concepts]] for the canvas, the topology, and the export-only model.
-- [[Deploying a Range]] for the deploy flow and where your credentials stay.
-- [[Providers]] for the support matrix.
-- [[Labs]] for the shipped ranges.
-- [[Redirectors and Cover Stories]] for the attack side.
-- [[Validation]] for the findings the canvas raises.
-- [[Automation and Agents]] to drive redStackPRO from code or an agent.
-- [[FAQ]] for common questions.
-
-## Two ways to run
+## ⚡ Two ways to run
 
     docker compose up                    # http://127.0.0.1:8000
 
 Or from source with Python 3.11+ and Node 24. See [[Getting Started]].
+
+---
+
+## 📚 Reference
+
+<details>
+<summary>All wiki pages</summary>
+
+| Page | What it covers |
+| ---- | -------------- |
+| [[Getting Started]] | Install, run the canvas, first topology |
+| [[Concepts]] | Canvas, topology, export-only model |
+| [[Deploying a Range]] | SSH key, variables, deploy flow |
+| [[Providers]] | Support matrix and per-provider notes |
+| [[Labs]] | The shipped ranges |
+| [[Redirectors and Cover Stories]] | The attack side |
+| [[Validation]] | The findings the canvas raises |
+| [[Automation and Agents]] | Driving redStackPRO from code or an agent |
+| [[FAQ]] | Common questions |
+
+</details>
+
+---
 
 ## License
 
