@@ -3,7 +3,7 @@
 ## Canvas and topology
 
 The **canvas** is the surface you work on. The **topology** is what you build on it:
-the infrastructure as a graph of nodes and edges. The topology is the product; the
+the infrastructure as nodes and edges. The topology is the product; the
 canvas is a view onto it, and the compiler is a backend that renders it.
 
 Provider vocabulary never appears in the topology. You describe what a thing is and

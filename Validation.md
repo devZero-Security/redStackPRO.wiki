@@ -14,7 +14,7 @@ The current codes, by family. The full text for each lives in `docs/validation.m
 
 ### Redirectors (RDR)
 
-- `RDR001` (error): a redirector has no hostname, or its hostname is still a placeholder.
+- `RDR001` (error): a redirector has no domain, or its domain is still a placeholder.
   A domain has to be registered and pointed at the box by hand. Supply one you control.
 - `RDR002` (warning): a cover knob is set that needs an asset pack but none was supplied.
   The page falls back and is fine; the flag stops a knob that looks applied from being a
@@ -22,8 +22,9 @@ The current codes, by family. The full text for each lives in `docs/validation.m
 
 ### Management path (MGT)
 
-Findings that keep every managed host reachable. `MGT002`, for example, catches a jumpbox
-excluded from its own ProxyJump path.
+Findings that keep every managed host reachable. `MGT001`, for example, catches a host
+with no management path: nothing manages its segment or network, and it is not directly
+reachable.
 
 ### Exposure (EXP)
 

@@ -37,8 +37,8 @@ news, travel, sport, food, IT, a web server, and a maintenance page.
 
 ## Findings
 
-- `RDR001` (error): the redirector has no hostname, or the hostname is still a
-  placeholder. Supply a domain you control. See [[Deploying a Range]].
+- `RDR001` (error): the redirector has no domain, or the domain is still a
+  placeholder. Supply one you control. See [[Deploying a Range]].
 - `RDR002` (warning): a cover knob is set that needs an asset pack (for example a hero
   video) but none was supplied. The page is fine and falls back; the canvas flags it so
   a knob that looks applied is not silently a no-op.

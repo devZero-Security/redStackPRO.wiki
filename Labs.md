@@ -9,9 +9,9 @@ validation references, not answer keys to hide.
 Recreated natively as redStackPRO topologies, so they compile through redStackPRO's own
 Terraform and Ansible.
 
-- **goad-light**: a two-domain Active Directory range, `sevenkingdoms` and `north` across
-  a forest trust, two domain controllers and a member server, plus a jumpbox. The
-  smallest full GOAD experience.
+- **goad-light**: a two-domain Active Directory range, `sevenkingdoms` and its child
+  `north` in one forest, two domain controllers and a member server, plus a jumpbox.
+  The smallest full GOAD experience.
 - **goad**: the full lab, three domains across two forests with their trusts and hosts.
 - **goad-mini**: a smaller GOAD for a quick stand-up.
 - **dracarys**: the GOAD escalation chain built out end to end.
