@@ -3,19 +3,53 @@
 You deploy the export from your own machine, under your own credentials. redStackPRO
 is not in the loop once you press Download.
 
+## Make an SSH key
+
+The deploy authenticates to the hosts with an SSH key, and the public half is written
+into each host at creation, so make the key before the first apply.
+
+macOS, Linux, or Git Bash on Windows:
+
+    ssh-keygen -t ed25519 -f keys/id_ed25519 -N ""
+
+Windows PowerShell (the quoting differs):
+
+    ssh-keygen -t ed25519 -f keys\id_ed25519 -N ''
+
+`keys/` sits beside the export's README. Already have a key? Point at it with
+`REDSTACKPRO_SSH_KEY=/path/to/key`.
+
 ## Fill in the variables
 
-Open `export/terraform/terraform.tfvars` and set the values for your account (project
-or region, credentials profile, and any topology-specific inputs the briefing names).
+Open `export/terraform/terraform.tfvars` and set:
 
-## Run deploy.sh
+- `ssh_public_key`: the single line from `keys/id_ed25519.pub`.
+- `operator_source_ranges`: the addresses you connect from, each as a `/32`. Narrow it
+  from the default `0.0.0.0/0`.
+- `region` (AWS) or `project` and `region` (GCP), plus any topology-specific inputs the
+  briefing names.
 
-    cd export && bash deploy.sh
+Authenticate to your cloud first: `aws configure` then `aws sts get-caller-identity`,
+or `gcloud auth application-default login`.
+
+## Run the deploy
+
+Windows PowerShell, from the export folder:
+
+    .\deploy.ps1
+
+macOS, Linux, or Git Bash:
+
+    bash deploy.sh
+
+On Windows do not run `bash deploy.sh` at a PowerShell prompt: that `bash` is the WSL
+launcher, a different filesystem with different credentials. `deploy.ps1` finds Git Bash
+and calls it correctly.
 
 `deploy.sh` applies the Terraform, then provisions from the range's own jumpbox. The
-managed hosts sit on a private subnet nothing else can reach, so provisioning runs
-from inside the range rather than from your laptop. Your cloud credentials stay on
-your machine throughout.
+managed hosts sit on a private subnet nothing else can reach, so provisioning runs from
+inside the range rather than from your laptop. Your cloud credentials stay on your
+machine throughout.
 
 `RANGE-BRIEFING.md` in the export lists the credentials and what is planted where.
 

@@ -42,9 +42,10 @@ with `REDSTACKPRO_API=http://127.0.0.1:8787`.
 ## Your first topology
 
 1. Open the canvas and load a template from the library (for example goad-light).
-2. Edit it if you want. A shipped lab opens read-only so the baseline is safe.
-3. Press Compile. The canvas validates first and lists any findings.
-4. Press Download. You get a zip of a complete working directory.
+2. Choose your cloud in the toolbar provider selector (GCP or AWS).
+3. Edit it if you want. A shipped lab opens read-only so the baseline is safe.
+4. Press Compile. The canvas validates first and lists any findings.
+5. Press Download. You get a zip of a complete working directory.
 
 ## Skip the canvas
 
