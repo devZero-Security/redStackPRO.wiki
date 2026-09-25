@@ -28,6 +28,7 @@ topology compiles to Terraform and Ansible, and the export deploys.
 - [[Labs]] for the shipped ranges.
 - [[Redirectors and Cover Stories]] for the attack side.
 - [[Validation]] for the findings the canvas raises.
+- [[Automation and Agents]] to drive redStackPRO from code or an agent.
 - [[FAQ]] for common questions.
 
 ## Two ways to run

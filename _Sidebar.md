@@ -8,4 +8,5 @@
 - [[Labs]]
 - [[Redirectors and Cover Stories]]
 - [[Validation]]
+- [[Automation and Agents]]
 - [[FAQ]]
