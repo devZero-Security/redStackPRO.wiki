@@ -3,6 +3,25 @@
 You deploy the export from your own machine, under your own credentials. redStackPRO
 is not in the loop once you press Download.
 
+## Check AWS quotas first (per region)
+
+On AWS, scope your quotas for the target region before the first apply. A compile does
+not check them, and a shortfall surfaces mid-apply, after instances are up, leaving
+partial infrastructure to destroy. Each item is per region, so a new region means
+re-checking.
+
+- Elastic IPs: the default is 5 per region. A defense/AD range uses about 2, an
+  offense range about 3, so the default holds only one or two concurrent ranges.
+  Request an increase in advance.
+- vCPUs: a large AD range (for example full GOAD plus a SIEM) can exceed the default
+  running On-Demand vCPU limit. Raise it before large deploys.
+- Kali: a Kali operator needs a one-time Marketplace subscription on the account, per
+  region. redStackPRO touches no account, so you subscribe once per region.
+- Key pair name: it is region-global and defaults to `<prefix>-key`, so keep the
+  topology prefix unique per range to avoid a collision.
+
+See [[Providers]] for the quota table and the increase commands.
+
 ## Make an SSH key
 
 The deploy authenticates to the hosts with an SSH key, and the public half is written
