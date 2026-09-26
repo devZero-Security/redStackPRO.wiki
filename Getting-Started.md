@@ -87,6 +87,6 @@ A complete working directory you unzip and run:
 - Terraform for the cloud (a root module and `modules/`, with populated tfvars)
 - Ansible for everything that happens on the hosts
 - `deploy.sh`
-- `RANGE-BRIEFING.md` with the credentials and what is planted where
+- a mode-named briefing (`HAVEN-BRIEFING.md` for a defense range, `ARTIE-BRIEFING.md` for attack infrastructure) with the credentials and what is planted where
 
 See [[Deploying a Range]] for the deploy flow.

@@ -39,6 +39,27 @@ A topology has a `mode`, either `ops` or `range`.
 Mode gates the canvas palette and chrome. The compiler treats both the same: one
 model, one validator, one export shape.
 
+## Operator access
+
+An `ops` (ARTIE) stack's jumpbox decides how your team reaches it. The default,
+`access_mode: public`, keeps the Guacamole portal open to the internet (scoped
+to `operator_source_ranges`), the same as every other node kind.
+
+Set `access_mode` to `wireguard` or `openvpn` instead and the jumpbox becomes a
+personal VPN endpoint for each declared `operator`: apply generates a private
+WireGuard or OpenVPN credential per handle, on the jumpbox, and the portal
+moves behind that tunnel rather than sitting on the open internet. SSH stays
+open on either access mode, because the admin still deploys and manages the
+box over it.
+
+Every declared operator gets a Guacamole portal account regardless of access
+mode; the access mode only changes how they reach the portal, not whether
+they have one. A `range` (HAVEN) topology has no `operators` or `access_mode`
+fields: a defense range keeps the plain public portal.
+
+See [[Deploying a Range]] for the fields, the firewall behavior, and
+`rsp-operator` for managing operators on a running jumpbox.
+
 ## Blueprints
 
 Blueprints are saved topologies you clone and modify. The shipped labs are

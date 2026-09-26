@@ -75,6 +75,61 @@ Windows PowerShell (the quoting differs):
 Authenticate to your cloud first: `aws configure`, then `aws sts get-caller-identity`,
 or `gcloud auth application-default login`.
 
+## Operator access: portal or VPN (attack infrastructure only)
+
+An attack-infrastructure jumpbox names its team directly. Two overlay fields
+control it, both optional:
+
+- `operators`: a list of `{handle, role}` entries, one per teammate. Each
+  handle is unique and lowercase. Every operator gets a Guacamole portal
+  login (the handle as the username, on the shared lab password), regardless
+  of access mode.
+- `access_mode`: `public` (default), `wireguard`, or `openvpn`. `vpn_port`
+  defaults to 51820 for WireGuard or 1194 for OpenVPN, and `vpn_protocol` is
+  `udp` or `tcp` (WireGuard is udp only; OpenVPN can run tcp/443 to get
+  through a restrictive network).
+
+On a VPN access mode, apply also generates each operator a personal client
+credential on the jumpbox itself: a WireGuard `.conf` or an OpenVPN `.ovpn`.
+The keys are generated on the jumpbox and never leave it or enter the export,
+only the client config file does. Each lands at
+`/opt/redstackpro/vpn/<handle>.conf` (or `.ovpn`) on the jumpbox, owned by the
+platform account, so you fetch it yourself over your own ssh session:
+
+    scp -i keys/id_ed25519 admin@<jumpbox-ip>:/opt/redstackpro/vpn/<handle>.conf .
+
+Firewall posture changes with the access mode:
+
+- `public` (default): both ssh (22) and the Guacamole portal (443) stay open
+  to `operator_source_ranges`, same as today.
+- `wireguard` or `openvpn`: ssh (22) stays open to `operator_source_ranges` so
+  the admin can keep deploying and managing the box, the public portal (443)
+  closes to the internet and is reached instead over the tunnel at the
+  jumpbox's private/tunnel address, and the VPN listen port opens to
+  `operator_source_ranges` in its place. The jumpbox keeps the same public IP
+  either way; it is the VPN endpoint too.
+
+`ARTIE-BRIEFING.md` in the export gets an "Operators & VPN access" section
+listing the endpoint (jumpbox public IP plus port and protocol), each
+operator's portal account, and the path to their credential file, with the
+`scp` line to fetch it.
+
+### Managing operators after deploy
+
+Add or remove a teammate on a running jumpbox without a redeploy:
+
+    sudo rsp-operator add <handle> [role]
+    sudo rsp-operator remove <handle>
+    sudo rsp-operator list
+
+`rsp-operator` generates or revokes the VPN credential and the portal account,
+and keeps a durable roster at `/opt/redstackpro/vpn/operators.json`, so an
+operator added this way survives the next redeploy.
+
+A HAVEN range ignores all of this: `operators`, `access_mode`, and the rest
+are attack-infrastructure-only fields, and a defense range keeps the plain
+public portal.
+
 ## Terraform state
 
 The generated `terraform/versions.tf` declares only `required_version` and
@@ -109,7 +164,23 @@ managed hosts sit on a private subnet nothing else can reach, so provisioning ru
 inside the range rather than from your laptop. Your cloud credentials stay on your
 machine throughout.
 
-`RANGE-BRIEFING.md` in the export lists the credentials and what is planted where.
+`ARTIE-BRIEFING.md` (attack infrastructure) or `HAVEN-BRIEFING.md` (a range) in
+the export lists the credentials and what is planted where.
+
+## Deploy logs, for troubleshooting
+
+Every run of `deploy.sh` (and `deploy.ps1`, which just calls it) writes one
+timestamped log to `logs/deploy-<UTC-timestamp>.log` in the export, capturing
+both the Terraform apply and the jumpbox-staged provisioning run. It opens
+with a header (redStackPRO version, provider, Terraform version, your
+system), and is scrubbed of secrets, private keys, and any `password`,
+`secret`, or `token` assignment, before it is written, so it is safe to
+attach to a public issue.
+
+If a run fails, `deploy.sh` prints the log's path and a link to open an
+issue. The repo ships GitHub issue templates (Deploy failure, Bug report)
+that ask for it: if a deploy fails, or a range comes up wrong, attach the
+newest `logs/deploy-*.log` to the issue.
 
 ## Redirectors need a real domain
 
@@ -130,6 +201,12 @@ address; you create it in your domain registrar's or DNS provider's control pane
 [[Redirectors and Cover Stories]].
 
 ## WireGuard transport (not fully wired)
+
+> [!NOTE]
+> This is a different field from the operator `access_mode` covered above.
+> `access_mode` is how your team reaches the jumpbox and its Guacamole
+> portal, and is fully wired. `transport` below is about how the jumpbox
+> itself reaches the hosts it provisions, and remains partially built.
 
 A jumpbox's `transport` overlay can be set to `wireguard` instead of the default
 `ssh`, meaning it would reach the hosts it manages over a WireGuard tunnel rather
@@ -164,7 +241,7 @@ This is the same `-chdir=terraform` invocation `deploy.sh` uses for `apply`, run
 reverse. Confirm the plan it shows before approving it.
 
 > [!NOTE]
-> **Flag for review:** `RANGE-BRIEFING.md` does not currently print this command; it
+> **Flag for review:** the briefing (`HAVEN-BRIEFING.md` or `ARTIE-BRIEFING.md`) does not currently print this command; it
 > covers access, credentials, and the planted attack surface, not teardown. Until a
 > `teardown.sh` (or an explicit mention in the briefing) ships, this page is the
 > place to look. If you deployed redStack (attack infrastructure) and a range as
