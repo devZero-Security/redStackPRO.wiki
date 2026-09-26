@@ -17,8 +17,8 @@
 > it from your own machine. **redStackPRO never holds your cloud credentials.**
 
 redStackPRO is a validation range for TTPs and tooling at production-operations level.
-It is a place to practice for real operations, not a course to learn them. The shipped
-labs come with their solutions, because those are operator validation references.
+Built for rehearsing operations, not teaching them from scratch. The shipped labs come
+with their solutions, because those are operator validation references.
 
 > [!IMPORTANT]
 > **The export is the boundary.** The canvas generates files; you run them under your
@@ -35,6 +35,7 @@ labs come with their solutions, because those are operator validation references
 | 3 | **[[Deploying a Range]]** | The SSH key, the variables, and the deploy flow |
 | 4 | **[[Providers]]** | The GCP, AWS, Azure, Proxmox and ESXi support matrix |
 | 5 | **[[Labs]]** | The shipped ranges and what each one teaches |
+| 6 | The lab's own walkthrough | Deployed a lab? [[Labs]] links each one's walkthrough (or says it has none yet) |
 
 > [!TIP]
 > Driving it from code or your own choice of agent? See **[[Automation and Agents]]**.
@@ -48,7 +49,11 @@ topology compiles to Terraform and Ansible, and the export deploys.
 
 - **GCP and AWS** are supported and tested end to end, for both target ranges and
   attack infrastructure.
-- **Azure, Proxmox and ESXi** are on the roadmap. See [[Providers]].
+- **Azure** is a preview backend: it allocates public addresses, but its private DNS
+  and peering modules are not built yet.
+- **Proxmox and ESXi** are on the roadmap, not yet supported.
+
+See [[Providers]] for the full matrix and the notes on each.
 
 ## ⚡ Two ways to run
 

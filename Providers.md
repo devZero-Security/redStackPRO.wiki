@@ -11,20 +11,32 @@ from forking into many.
 |----------|---------------|-----------------------|
 | GCP      | Tested | Tested |
 | AWS      | Tested | Tested |
-| Azure    | Roadmap | Roadmap |
+| Azure    | Preview | Preview |
 | Proxmox  | Roadmap | Roadmap |
 | ESXi     | Roadmap | Roadmap |
 
 GCP and AWS are tested end to end for both target ranges and attack infrastructure.
-Azure, Proxmox and ESXi are planned, not yet supported.
+Azure is a preview backend, not roadmap: it allocates public addresses today, but
+its private DNS and peering modules are not built yet. Proxmox and ESXi are on the
+roadmap, not yet supported.
+
+## Azure (preview)
+
+Azure can stand up hosts and give them public addresses now. Two things are not
+built yet:
+
+- **Private DNS.** Hosts on an Azure range do not resolve each other by name the
+  way a GCP or AWS range does. Until this lands, treat name resolution the same
+  way you would on-prem: static hosts entries.
+- **Peering.** The module that lets an attack-side segment join another network
+  is not built, so a topology that depends on peering will not compile the same
+  way it does on GCP or AWS.
 
 ## On the roadmap
 
-Each planned provider has a gap to close first:
-
-- **Azure** needs a peering module for the attack side.
-- **Proxmox** and **ESXi** cannot allocate a public address on their own, so redirector
-  reachability there depends on a network redStackPRO does not control.
+- **Proxmox** and **ESXi** cannot allocate a public address on their own, so
+  redirector reachability there depends on a network redStackPRO does not
+  control.
 
 ## AWS quotas and regional planning
 
@@ -51,8 +63,8 @@ increase per region in advance:
     aws service-quotas request-service-quota-increase --service-code ec2 --quota-code L-0263D0A3 --desired-value <n> --region <region>
 
 An EIP shortfall surfaces at provisioning, after the instances are already up, so a
-failed apply leaves them running. Destroy the partial range explicitly (the teardown
-command in the briefing) rather than leaving it to bill.
+failed apply leaves them running. Destroy the partial range explicitly (see
+**Teardown** in [[Deploying a Range]]) rather than leaving it to bill.
 
 ### vCPUs
 
@@ -74,6 +86,54 @@ An EC2 key pair name is region-global (unique per region across the account). Th
 export names the key pair from the topology prefix (`var.key_name` defaults to
 `<prefix>-key`), so two ranges with the same prefix in one region collide on it.
 Keep the topology prefix unique per range.
+
+## GCP quotas and setup
+
+A GCP deploy needs a project with billing enabled, the right API turned on, and
+enough quota. A compile does not check any of this against your account.
+
+### Project and billing
+
+GCP resources live inside a project, and a project needs billing enabled before it
+will create anything. If you do not already have one:
+
+    gcloud projects create <project-id> --organization=<org-id>
+    gcloud billing projects link <project-id> --billing-account=<billing-account-id>
+
+Or create the project and link a billing account from the console
+(console.cloud.google.com). Either way, `project` in `terraform.tfvars` is this
+project's id, not its display name.
+
+### Compute Engine API
+
+The export's GCP module only creates Compute Engine resources (instances,
+networks, addresses, routers, NAT), so that is the one API to enable:
+
+    gcloud services enable compute.googleapis.com --project <project-id>
+
+The export does not touch Cloud DNS or any other GCP API. The redirector's DNS A
+record is something you create by hand at your own registrar, not a GCP resource.
+See [[Deploying a Range]].
+
+### vCPU quota
+
+GCP caps running Compute Engine vCPUs per project under `CPUS_ALL_REGIONS`
+(default 32 per project, not per region). This is the quota that actually bites: a
+topology with enough hosts can exceed it well before any single-region or
+machine-type limit does. Check it, and raise it if needed, under IAM & Admin >
+Quotas in the console, filtered to the Compute Engine API, before a large deploy.
+
+### External IP quota
+
+The export reserves a static external address for the jumpbox, and for a
+redirector on the attack side, so each range holds one or two per region. GCP also
+caps external IP addresses per region. Check the same Quotas page, filtered to
+Compute Engine "IP addresses", before running more than a couple of ranges in one
+region.
+
+**Flag:** unlike AWS's `service-quotas` CLI, a GCP quota increase is normally
+requested through the console UI, not a single scriptable command. Confirm the
+current process in the console before planning around a CLI-only flow.
 
 ## Exposure
 

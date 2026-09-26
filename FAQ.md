@@ -1,5 +1,11 @@
 # FAQ
 
+**Do I need anything installed first?**
+Yes, and these are separate from redStackPRO: Terraform, the AWS CLI or the gcloud
+CLI (whichever cloud you target), and a cloud account with credentials and billing
+set up. redStackPRO generates the files; it does not install any of these for you.
+See [[Getting Started]] and [[Deploying a Range]].
+
 **Does redStackPRO hold my cloud credentials?**
 No. It generates a working directory and hands it to you. You run Terraform and Ansible
 yourself, under your own credentials, on your own machine. See [[Concepts]].
@@ -20,9 +26,10 @@ Yes. A lab opens read-only so the baseline is safe. Clone it and the copy is you
 change. See [[Labs]].
 
 **Where do the walkthrough solutions come from?**
-They ship with the labs and are generated from the same topology, so they match what was
-deployed. redStackPRO is a validation range, so the solutions are references, not
-spoilers.
+They ship with the labs, under `docs/solutions/` in the repo (one folder per lab, linked
+from [[Labs]]). Each one is generated from, or hand-authored against, the same topology
+that gets deployed, so it matches what you get. redStackPRO is a validation range, so
+the solutions are references, not spoilers.
 
 **Docker or from source?**
 Docker is the fastest way to run the canvas. From source is for developing on

@@ -1,5 +1,19 @@
 # Getting Started
 
+## Before you begin
+
+These are separate from redStackPRO itself; redStackPRO only generates the files
+that need them.
+
+- [ ] **Terraform** installed, to apply the export.
+- [ ] **The AWS CLI** or **the gcloud CLI** installed, for whichever cloud you
+      target.
+- [ ] **A cloud account with credentials and billing set up**, GCP or AWS (see
+      [[Providers]] for GCP's project and API setup). You will authenticate to it
+      when you deploy; see [[Deploying a Range]].
+
+The canvas itself only needs Docker, or Python and Node, below.
+
 ## Run with Docker
 
 The whole canvas in one container, the API and the web app on one port:
@@ -13,7 +27,11 @@ Or pull the published image:
 
 The canvas listens on 8000 inside the container. To serve it on a different host
 port, change the left half of the mapping (`-p 8787:8000`), or set
-`REDSTACKPRO_PORT` for compose (`REDSTACKPRO_PORT=8787 docker compose up`).
+`REDSTACKPRO_PORT` for compose:
+
+    REDSTACKPRO_PORT=8787 docker compose up           # bash / Git Bash
+
+    $env:REDSTACKPRO_PORT=8787; docker compose up     # PowerShell
 
 The image is the composition layer only. It carries no Terraform, Ansible, or cloud
 SDK, and never holds your credentials. You run the export it produces yourself.
@@ -22,6 +40,11 @@ For a shared deployment, Compose has an optional Postgres backend:
 
     REDSTACKPRO_DATABASE_URL=postgresql+psycopg://redstackpro:redstackpro@db:5432/redstackpro \
       docker compose --profile postgres up
+
+PowerShell:
+
+    $env:REDSTACKPRO_DATABASE_URL="postgresql+psycopg://redstackpro:redstackpro@db:5432/redstackpro"
+    docker compose --profile postgres up
 
 ## Run from source
 
@@ -36,8 +59,12 @@ The canvas is two processes, the API and the web app:
     redstackpro serve                    # http://127.0.0.1:8000
     cd frontend && npm install && npm run dev
 
-`redstackpro serve --port 8787` moves the API. Point the canvas dev server at it
-with `REDSTACKPRO_API=http://127.0.0.1:8787`.
+`redstackpro serve --port 8787` moves the API to a different port. Point the canvas
+dev server at it:
+
+    REDSTACKPRO_API=http://127.0.0.1:8787            # bash / Git Bash
+
+    $env:REDSTACKPRO_API="http://127.0.0.1:8787"      # PowerShell
 
 ## Your first topology
 
