@@ -19,6 +19,7 @@ Terraform and Ansible.
 - **nha** (Ninja Hack Academy): a GOAD community lab centered on an ESC4
   certificate-template takeover in `ninja.hack`, reached across a forest trust.
 - **sccm**: a Configuration Manager (SCCM/MECM) lab.
+- **minilab**: a single-domain AD lab, the quickest GOAD-style range to stand up.
 
 The GOAD templates are derived from
 [GOAD](https://github.com/Orange-Cyberdefense/GOAD) and carry GPLv3. They are data the
@@ -33,7 +34,12 @@ tends to take.
 
 - **redstack**: the ops blueprint. Redirector, teamservers (Mythic, Sliver, Adaptix),
   a jumpbox with Guacamole, Kali and Windows operators, and a collector.
-- **minimal-c2**: a small attack topology to start from.
+- **split-horizon**: two front doors that do not share a fate, Apache fronting Sliver
+  and Nginx fronting Mythic, each redirector on its own peered network.
+- **redirector-rollover**: a topology for rotating a burned redirector without losing
+  the teamservers behind it.
+- **minimal-c2**: a small attack topology to start from, a redirector, a headless Sliver
+  teamserver, Kali, and a jumpbox with Guacamole.
 
 ## Solutions
 
