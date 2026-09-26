@@ -75,6 +75,20 @@ Windows PowerShell (the quoting differs):
 Authenticate to your cloud first: `aws configure`, then `aws sts get-caller-identity`,
 or `gcloud auth application-default login`.
 
+## Terraform state
+
+The generated `terraform/versions.tf` declares only `required_version` and
+`required_providers`, no `backend` block, on both GCP and AWS. That means Terraform
+keeps local state: a `terraform.tfstate` file inside the export's own `terraform/`
+folder, on your machine. There is no remote backend and no state locking, so this is
+a single operator workflow. Do not run `terraform apply` against the same export from
+two machines at once, and never commit `terraform.tfstate` (it can hold values that
+should stay private).
+
+If you deploy redStack (attack infrastructure) and a range as two separate exports,
+each gets its own `terraform/` folder and its own state file: two independent
+deploys, and two independent teardowns. See **Teardown** below.
+
 ## Run the deploy
 
 Windows PowerShell, from the export folder:
@@ -114,6 +128,28 @@ redirector's address. A DNS A record is the entry that maps a domain name to an 
 address; you create it in your domain registrar's or DNS provider's control panel
 (wherever you manage the domain), not anywhere in redStackPRO. See
 [[Redirectors and Cover Stories]].
+
+## WireGuard transport (not fully wired)
+
+A jumpbox's `transport` overlay can be set to `wireguard` instead of the default
+`ssh`, meaning it would reach the hosts it manages over a WireGuard tunnel rather
+than plain ssh. Grounding what actually happens today:
+
+- The jumpbox role does bring up a real WireGuard server on UDP 51820, generating
+  its own server keypair at first run and starting `wg-quick@wg0`.
+- Peers are not generated from the topology. The role says so directly when it
+  finishes installing: add operator peers by hand with `wg set`.
+- The generated firewall opens no rule for that port on either GCP or AWS, so the
+  tunnel is not reachable from outside until you open it yourself.
+- The validator flags a `wireguard` transport with `BOOT001`: reaching the range
+  over WireGuard needs a two stage play order, because Ansible cannot configure
+  WireGuard over WireGuard, so the initial bootstrap still has to run over plain
+  ssh on the private address first.
+
+> [!NOTE]
+> **Flag for review:** treat this as a partially built capability, not a supported
+> deploy mode. The server comes up; the peer wiring and the firewall rule needed to
+> reach it from outside do not exist yet.
 
 ## Teardown
 

@@ -85,3 +85,39 @@ That boundary has consequences the tool accepts on purpose:
 - No drift detection
 
 See [[Deploying a Range]] for what you do with the export.
+
+## How the export provisions
+
+`deploy.sh` runs two stages, both kicked off from your own machine:
+
+1. **Terraform, locally.** `terraform apply` runs on your machine, under your own
+   cloud credentials, the same as any Terraform project.
+2. **Ansible, from the jumpbox.** The managed hosts, a range's domain controllers
+   and members, an ops stack's teamservers and collectors, sit on a private subnet
+   only the jumpbox can reach. `ansible-playbook` cannot run against them from your
+   laptop, so `deploy.sh`:
+   - reads the jumpbox's public address and the shared lab password from
+     `terraform output`, and fills the generated inventory's address placeholders;
+   - waits for the jumpbox to accept ssh, then installs `screen`, `python3-pip`, and
+     `ansible-core` (with `pypsrp`, `PySocks`, `requests`) on the jumpbox over ssh,
+     since the export ships no Ansible binary of its own;
+   - copies your private ssh key onto the jumpbox, tars the generated `ansible/`
+     tree onto it, and runs `ansible-galaxy collection install` there;
+   - launches `ansible-playbook ansible/site.yml` on the jumpbox itself, inside a
+     detached `screen` session, so the build keeps going if you disconnect.
+
+The jumpbox's own play connects to itself locally rather than over ssh, because a
+cloud VM cannot ssh to its own public address. From the jumpbox, a Linux host is
+then reached by ssh `ProxyJump` at its private address, and a Windows host is
+reached directly over WinRM at its private address, since the play is already
+running inside the private network by the time it gets there.
+
+This means the jumpbox needs its own outbound internet access: apt for `screen` and
+`python3-pip`, PyPI for `ansible-core` and its dependencies, and
+`galaxy.ansible.com` for the Ansible collections the roles need. The compiler does
+not restrict egress by port, only by whether a segment allows it at all (see
+[[Providers]]); every shipped jumpbox segment allows it.
+
+Your cloud credentials never leave your machine: only the Terraform step touches
+them. The jumpbox receives an ssh key and the generated playbooks, never your cloud
+login.

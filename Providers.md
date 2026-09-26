@@ -142,3 +142,30 @@ and the compiler will not emit a host more exposed than its segment allows. If a
 asks for a public address in a segment that permits none, the validator raises `EXP005`
 rather than deploying something that reads as exposed and is actually unreachable.
 See [[Validation]].
+
+## Ingress ports by node kind
+
+Every ingress rule the compiler writes exists because an edge in the topology called
+for it, or because of `operator_source_ranges`. Nothing is open by default. Egress is
+a separate question: both providers leave the security group or firewall open at
+egress, and what actually leaves is decided by a segment's `egress` field and its NAT
+or internet gateway routing, not by a port rule.
+
+| Node kind | Source | Port | Protocol | Purpose |
+|---|---|---|---|---|
+| jumpbox | `operator_source_ranges` | 22 | tcp | operator ssh access |
+| jumpbox | `operator_source_ranges` | 443 | tcp | the Guacamole portal |
+| jumpbox | its own segment | all | all | the foothold rule: accepts traffic range hosts initiate back to it, such as a coerced or relayed NTLM callback, or a pivot return |
+| redirector | `0.0.0.0/0` | the `fronts` edge's `listen_port` (443 in every shipped example) | tcp, or udp when the edge's protocol is `dns` | the fronted C2 traffic |
+| redirector | `0.0.0.0/0` | 80 | tcp | the Certbot ACME http-01 challenge, and the http to https redirect |
+| teamserver | the operator(s) that drive it | mythic 7443, sliver 31337, adaptix 4321 | tcp | the C2's own operator control plane. cobalt_strike opens none: the role prepares the host but stands up no teamserver, since it is licensed and operator supplied |
+| collector | senders on a `logs_to` edge | the collector's `ingest_port` overlay, default 5044 | tcp | log shipping ingest, Logstash's beats input by default |
+
+The jumpbox also reaches every host it manages, on 22 (ssh) or 5986 (WinRM), plus
+3389 when the Guacamole portal needs an RDP tile (a Windows host, or a desktop mode
+Kali operator). Those rules sit on the managed host's own firewall entry, not the
+jumpbox's, so they are not in the table above.
+
+**WireGuard.** A jumpbox can be set to reach what it manages over a WireGuard tunnel
+instead of ssh (UDP 51820). The generated firewall does not open a rule for that port
+in either provider today. See **WireGuard transport** in [[Deploying a Range]].
