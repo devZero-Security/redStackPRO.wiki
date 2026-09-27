@@ -46,8 +46,11 @@ use against one of the ranges above.
   only, no walkthrough.
 - **redirector-rollover**: a topology for rotating a burned redirector without losing
   the teamservers behind it. Blueprint only, no walkthrough.
-- **minimal-c2**: a small attack topology to start from, a redirector, a headless Sliver
-  teamserver, Kali, and a jumpbox with Guacamole. Blueprint only, no walkthrough.
+- **MinimalC2-CLI**: the smallest attack topology to start from, a redirector, a headless
+  Sliver teamserver driven from a Kali operator over SSH, and a jumpbox with Guacamole. Ships
+  a WireGuard multi-user access mode with an operator roster. Blueprint only, no walkthrough.
+- **MinimalC2-GUI**: the same shape with a Mythic teamserver and a GUI Kali operator (an xrdp
+  desktop reached over a Guacamole RDP tile) to drive Mythic's web UI. Blueprint only, no walkthrough.
 
 ## Solutions
 
