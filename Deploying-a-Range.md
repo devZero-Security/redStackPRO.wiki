@@ -6,8 +6,9 @@ is not in the loop once you press Download.
 > [!CAUTION]
 > Deploying creates real, billed resources in your own cloud account: VMs, storage,
 > a public IP or two, and the rest. Nothing in this pipeline stops the clock for
-> you. Tear the range down when you are done (see **Teardown** below), and check
-> your cloud console if a build ever fails partway through.
+> you. Tear the range down when you are done (see **Managing a range: status,
+> start, stop, teardown** below), and check your cloud console if a build ever
+> fails partway through.
 
 ## Check AWS quotas first (per region)
 
@@ -51,8 +52,9 @@ Windows PowerShell (the quoting differs):
 
 ## Fill in the variables
 
-`terraform.tfvars` is a plain text file, one setting per line as `name = "value"`
-(or `name = ["value"]` for a list). Open `export/terraform/terraform.tfvars` and set:
+`deploy.tfvars` is a plain text file, one setting per line as `name = "value"`
+(or `name = ["value"]` for a list). It lives at the export root, next to
+`deploy.sh`. Open `export/deploy.tfvars` and set:
 
 - `ssh_public_key`: the single line from `keys/id_ed25519.pub`.
 - `operator_source_ranges`: the addresses you connect from, each as a `/32`. A CIDR
@@ -71,6 +73,11 @@ Windows PowerShell (the quoting differs):
   GCP project is the billing and resource container every GCP resource lives in;
   if you do not have one yet, see [[Providers]] for how to create one and enable
   billing.
+
+You edit `deploy.tfvars` only. `deploy.sh` copies it into
+`terraform/terraform.tfvars` at apply time (and aborts if `deploy.tfvars` is
+missing), so `terraform/terraform.tfvars` is managed for you: do not edit it by
+hand.
 
 Authenticate to your cloud first: `aws configure`, then `aws sts get-caller-identity`,
 or `gcloud auth application-default login`. For the full auth steps and the
@@ -143,7 +150,8 @@ should stay private).
 
 If you deploy redStack (attack infrastructure) and a range as two separate exports,
 each gets its own `terraform/` folder and its own state file: two independent
-deploys, and two independent teardowns. See **Teardown** below.
+deploys, and two independent teardowns. See **Managing a range: status, start,
+stop, teardown** below.
 
 ## Run the deploy
 
@@ -201,17 +209,22 @@ address; you create it in your domain registrar's or DNS provider's control pane
 (wherever you manage the domain), not anywhere in redStackPRO. See
 [[Redirectors and Cover Stories]].
 
-## WireGuard transport (not fully wired)
+## Known limitations and roadmap
+
+### WireGuard transport, jumpbox to hosts (partial, roadmap)
 
 > [!NOTE]
-> This is a different field from the operator `access_mode` covered above.
-> `access_mode` is how your team reaches the jumpbox and its Guacamole
-> portal, and is fully wired. `transport` below is about how the jumpbox
-> itself reaches the hosts it provisions, and remains partially built.
+> This is a different field from the operator `access_mode` covered above under
+> **Operator access: portal or VPN**. `access_mode` (including its WireGuard
+> option) is how your team reaches the jumpbox and its Guacamole portal, and is
+> fully supported. The `transport` field below is about how the jumpbox itself
+> reaches the hosts it provisions, and is only partially built. Do not confuse
+> the two.
 
 A jumpbox's `transport` overlay can be set to `wireguard` instead of the default
 `ssh`, meaning it would reach the hosts it manages over a WireGuard tunnel rather
-than plain ssh. Grounding what actually happens today:
+than plain ssh. Treat this as a partially built capability, not a supported deploy
+mode. What actually happens today:
 
 - The jumpbox role does bring up a real WireGuard server on UDP 51820, generating
   its own server keypair at first run and starting `wg-quick@wg0`.
@@ -224,29 +237,52 @@ than plain ssh. Grounding what actually happens today:
   WireGuard over WireGuard, so the initial bootstrap still has to run over plain
   ssh on the private address first.
 
-> [!NOTE]
-> **Flag for review:** treat this as a partially built capability, not a supported
-> deploy mode. The server comes up; the peer wiring and the firewall rule needed to
-> reach it from outside do not exist yet.
+The server comes up, but the peer wiring and the firewall rule needed to reach it
+from outside do not exist yet. Use the default `ssh` transport for a supported
+deploy.
 
-## Teardown
+## Managing a range: status, start, stop, teardown
 
-Teardown is a Terraform command, not a button in the canvas or a script the export
-generates for you. Ranges are meant to be stood up, used, and torn down, so nothing
-keeps costing money after the work is done. From the export root (the folder holding
-`deploy.sh`):
+Every jumpbox export ships a lifecycle script, `manage.sh` (and `manage.ps1` for
+Windows PowerShell), with four subcommands. Run them from the export root, the
+folder holding `deploy.sh`.
 
-    terraform -chdir=terraform destroy
+Ranges are meant to be stood up, used, and torn down, so nothing keeps costing
+money after the work is done. Teardown runs the destroy for you: it copies
+`deploy.tfvars` into `terraform/` and then destroys.
 
-This is the same `-chdir=terraform` invocation `deploy.sh` uses for `apply`, run in
-reverse. Confirm the plan it shows before approving it.
+macOS, Linux, or Git Bash:
 
-> [!NOTE]
-> **Flag for review:** the briefing (`HAVEN-BRIEFING.md` or `ARTIE-BRIEFING.md`) does not currently print this command; it
-> covers access, credentials, and the planted attack surface, not teardown. Until a
-> `teardown.sh` (or an explicit mention in the briefing) ships, this page is the
-> place to look. If you deployed redStack (attack infrastructure) and a range as
-> separate exports, each has its own `terraform/` state and needs its own `destroy`.
+    bash manage.sh status
+    bash manage.sh stop
+    bash manage.sh start
+    bash manage.sh teardown
+
+Windows PowerShell:
+
+    .\manage.ps1 status
+    .\manage.ps1 stop
+    .\manage.ps1 start
+    .\manage.ps1 teardown
+
+- `status`: reports the current state of the range's instances.
+- `stop` and `start`: the cost lever between runs. `stop` halts the instances so
+  they stop billing for compute (GCP and AWS both support this live), and `start`
+  brings them back without a redeploy.
+- `teardown`: destroys the range. Confirm the plan it shows before approving it.
+
+If you deployed redStack (attack infrastructure) and a range as separate exports,
+each has its own `terraform/` state in its own folder and needs its own teardown:
+run `manage.sh teardown` (or `.\manage.ps1 teardown`) once per export.
+
+## Managing several ranges
+
+Each export is independent. Its Terraform state is local to that export's own
+`terraform/` folder, and there is no central fleet view across exports: the canvas
+tracks nothing after Download, and one export knows nothing about another. The
+recommended pattern is one folder per range, each with its own `deploy.tfvars` and
+its own state, and you run `manage.sh status` (or `.\manage.ps1 status`) per range
+from inside its folder. Teardown is likewise per folder.
 
 ## Providers
 

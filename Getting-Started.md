@@ -71,7 +71,7 @@ dev server at it:
 
 ## Your first topology
 
-1. Open the canvas and load a template from the library (for example goad-light).
+1. Open the canvas and use **Load template** (the button, or the mode palette) to open a shipped starting point (for example goad-light).
 2. Choose your cloud in the toolbar provider selector (GCP or AWS).
 3. Edit it if you want. A shipped lab opens read-only so the baseline is safe. See
    [[Library and Templates]] for what loading, saving, and publishing each do.
@@ -88,9 +88,11 @@ Compile a shipped template from the command line with the same compiler:
 
 A complete working directory you unzip and run:
 
-- Terraform for the cloud (a root module and `modules/`, with populated tfvars)
+- Terraform for the cloud (a root module and `modules/`)
 - Ansible for everything that happens on the hosts
-- `deploy.sh`
+- `deploy.tfvars` at the export root: the one file you edit before deploying. `deploy.sh` copies it into `terraform/terraform.tfvars` at apply time.
+- `deploy.sh` (and `deploy.ps1` for Windows PowerShell) to apply and provision
+- `manage.sh` (and `manage.ps1`) with `status`, `start`, `stop`, and `teardown` to check on, pause, resume, and tear down the range
 - a mode-named briefing (`HAVEN-BRIEFING.md` for a defense range, `ARTIE-BRIEFING.md` for attack infrastructure) with the credentials and what is planted where
 
 See [[Deploying a Range]] for the deploy flow.
