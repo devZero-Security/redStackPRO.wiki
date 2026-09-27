@@ -2,6 +2,7 @@
 
 - [[Home]]
 - [[Getting Started]]
+- [[Cloud Prerequisites]]
 - [[Concepts]]
 - [[Deploying a Range]]
 - [[Providers]]

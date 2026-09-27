@@ -71,6 +71,7 @@ Or from source with Python 3.11+ and Node 24. See [[Getting Started]].
 | Page | What it covers |
 | ---- | -------------- |
 | [[Getting Started]] | Install, run the canvas, first topology |
+| [[Cloud Prerequisites]] | Cloud permissions and local tools, before you deploy |
 | [[Concepts]] | Canvas, topology, export-only model |
 | [[Deploying a Range]] | SSH key, variables, deploy flow |
 | [[Providers]] | Support matrix and per-provider notes |

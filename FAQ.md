@@ -4,7 +4,8 @@
 Yes, and these are separate from redStackPRO: Terraform, the AWS CLI or the gcloud
 CLI (whichever cloud you target), and a cloud account with credentials and billing
 set up. redStackPRO generates the files; it does not install any of these for you.
-See [[Getting Started]] and [[Deploying a Range]].
+See [[Getting Started]] and [[Deploying a Range]], and [[Cloud Prerequisites]] for
+the permissions your cloud identity needs and CLI setup quick-starts.
 
 **Does redStackPRO hold my cloud credentials?**
 No. It generates a working directory and hands it to you. You run Terraform and Ansible

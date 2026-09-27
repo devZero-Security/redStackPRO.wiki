@@ -73,7 +73,8 @@ Windows PowerShell (the quoting differs):
   billing.
 
 Authenticate to your cloud first: `aws configure`, then `aws sts get-caller-identity`,
-or `gcloud auth application-default login`.
+or `gcloud auth application-default login`. For the full auth steps and the
+permissions your identity needs, see [[Cloud Prerequisites]].
 
 ## Operator access: portal or VPN (attack infrastructure only)
 

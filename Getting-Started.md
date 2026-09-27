@@ -12,6 +12,9 @@ that need them.
       [[Providers]] for GCP's project and API setup). You will authenticate to it
       when you deploy; see [[Deploying a Range]].
 
+For the permissions your cloud identity needs, the exact local tools, and AWS CLI
+and gcloud auth quick-starts, see [[Cloud Prerequisites]].
+
 The canvas itself only needs Docker, or Python and Node, below.
 
 ## Run with Docker
