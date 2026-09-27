@@ -11,29 +11,20 @@ from forking into many.
 |----------|---------------|-----------------------|
 | GCP      | Tested | Tested |
 | AWS      | Tested | Tested |
-| Azure    | Preview | Preview |
+| Azure    | Roadmap | Roadmap |
 | Proxmox  | Roadmap | Roadmap |
 | ESXi     | Roadmap | Roadmap |
 
 GCP and AWS are tested end to end for both target ranges and attack infrastructure.
-Azure is a preview backend, not roadmap: it allocates public addresses today, but
-its private DNS and peering modules are not built yet. Proxmox and ESXi are on the
-roadmap, not yet supported.
-
-## Azure (preview)
-
-Azure can stand up hosts and give them public addresses now. Two things are not
-built yet:
-
-- **Private DNS.** Hosts on an Azure range do not resolve each other by name the
-  way a GCP or AWS range does. Until this lands, treat name resolution the same
-  way you would on-prem: static hosts entries.
-- **Peering.** The module that lets an attack-side segment join another network
-  is not built, so a topology that depends on peering will not compile the same
-  way it does on GCP or AWS.
+Azure, Proxmox, and ESXi are on the roadmap, not yet supported.
 
 ## On the roadmap
 
+- **Azure** can stand up hosts and give them public addresses today, but two
+  things are not built yet: private DNS (hosts do not resolve each other by name
+  the way a GCP or AWS range does; treat name resolution the same way you would
+  on-prem, static hosts entries, until this lands) and peering (a topology that
+  depends on peering will not compile the same way it does on GCP or AWS).
 - **Proxmox** and **ESXi** cannot allocate a public address on their own, so
   redirector reachability there depends on a network redStackPRO does not
   control.

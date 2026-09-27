@@ -9,8 +9,8 @@ do either for you (see [[Concepts]], the export is the boundary):
 2. **Your machine has the tools the deploy script needs.** Terraform, plus
    ssh, tar, and Python, none of which redStackPRO installs.
 
-This page covers AWS and GCP, the two providers tested end to end. Azure is a
-preview backend and Proxmox and ESXi are on the roadmap; see [[Providers]]
+This page covers AWS and GCP, the two providers tested end to end. Azure,
+Proxmox, and ESXi are on the roadmap, not yet supported; see [[Providers]]
 for their status. Quota planning (Elastic IPs, vCPUs, the GCP
 `CPUS_ALL_REGIONS` cap) is covered there too; this page is about identity
 permissions and local tooling, not capacity.
@@ -179,7 +179,7 @@ link` commands.
 ## Azure, Proxmox, ESXi
 
 Only AWS and GCP are tested end to end, and the permission guidance above
-covers only those two. Azure is a preview backend (public addressing works,
-private DNS and peering do not yet); Proxmox and ESXi are on the roadmap and
-neither can allocate a public address on its own. See [[Providers]] for
-current status before planning a deploy on any of the three.
+covers only those two. Azure, Proxmox, and ESXi are on the roadmap, not yet
+supported; Proxmox and ESXi additionally cannot allocate a public address on
+their own. See [[Providers]] for current status before planning a deploy on
+any of the three.

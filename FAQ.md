@@ -12,11 +12,10 @@ No. It generates a working directory and hands it to you. You run Terraform and 
 yourself, under your own credentials, on your own machine. See [[Concepts]].
 
 **Which providers can I deploy to?**
-GCP and AWS, tested end to end for both target ranges and attack infrastructure. Azure
-is a preview backend: it allocates public addresses, but its private DNS and peering
-modules are not built yet. Proxmox and ESXi are on the roadmap, and neither can allocate
-a public address on its own, so redirector reachability depends on a network redStackPRO
-does not control. See [[Providers]].
+GCP and AWS, tested end to end for both target ranges and attack infrastructure. Azure,
+Proxmox, and ESXi are on the roadmap, not yet supported. Proxmox and ESXi cannot
+allocate a public address on their own, so redirector reachability there depends on a
+network redStackPRO does not control. See [[Providers]].
 
 **What is the difference between the canvas and the topology?**
 The canvas is the surface you work on. The topology is what you build on it, the

@@ -49,9 +49,7 @@ topology compiles to Terraform and Ansible, and the export deploys.
 
 - **GCP and AWS** are supported and tested end to end, for both target ranges and
   attack infrastructure.
-- **Azure** is a preview backend: it allocates public addresses, but its private DNS
-  and peering modules are not built yet.
-- **Proxmox and ESXi** are on the roadmap, not yet supported.
+- **Azure, Proxmox, and ESXi** are on the roadmap, not yet supported.
 
 See [[Providers]] for the full matrix and the notes on each.
 

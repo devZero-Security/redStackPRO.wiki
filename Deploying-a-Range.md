@@ -250,6 +250,6 @@ reverse. Confirm the plan it shows before approving it.
 
 ## Providers
 
-GCP and AWS are tested end to end. Azure is a preview backend (public addressing
-works, private DNS and peering do not yet). See [[Providers]] for the full matrix
-and the setup notes for each.
+GCP and AWS are tested end to end. Azure, Proxmox, and ESXi are on the roadmap,
+not yet supported. See [[Providers]] for the full matrix and the setup notes for
+each.
