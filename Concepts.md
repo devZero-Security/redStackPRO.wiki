@@ -62,8 +62,12 @@ See [[Deploying a Range]] for the fields, the firewall behavior, and
 
 ## Blueprints
 
-Blueprints are saved topologies you clone and modify. The shipped labs are
-blueprints. Cloning one gives you a private copy to edit; the baseline stays put.
+A blueprint is a saved topology someone published so others can clone it: a
+read-only starter, not something you edit in place. Cloning one always gives you a
+private copy to edit; the baseline stays put. The shipped labs (GOAD and the rest)
+are templates you load from the canvas, not seeded blueprints; the Library starts
+empty until people save and publish their own. See [[Library and Templates]] for the
+full save, publish, and clone picture.
 
 ## Cloud terms used here
 

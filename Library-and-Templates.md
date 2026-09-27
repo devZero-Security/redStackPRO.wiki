@@ -1,0 +1,71 @@
+# Library and Templates
+
+redStackPRO has two related but different systems for starting points: shipped
+**templates** you load from the canvas, and your **Library**, where your own saved
+topologies live and where you can offer one as a blueprint for your team to clone.
+This page is the one place that explains what each button actually does.
+
+## Templates: shipped starting points
+
+The **Load template** button, and the Range Templates (GOAD family) and offense
+templates in the palette, open a shipped starting point, not something stored in
+your account.
+
+- **HAVEN (defense) templates**, GOAD and the rest, load **locked**. Everything you
+  can normally do, drag, connect, delete, resize, edit in the inspector, is disabled
+  so the baseline stays intact while you explore it. Click **Unlock to edit** when
+  you are ready to customize.
+- **ARTIE (offense) templates** load already editable, since they are meant as a
+  base to grow from rather than a fixed reference range.
+
+Either way, loading a template never touches the shipped file. It only opens an
+unsaved draft in the canvas. Press **Save** and you get a brand new, fully private
+topology of your own: the template stays exactly as shipped, ready for the next
+person to load fresh. Once you have saved once, **Duplicate** makes another private
+copy with no link back to the original.
+
+## Saving
+
+**Save** stores your current topology privately in your account. It appears under
+**Your topologies** in the Library, you own it, and it stays fully editable. Saving
+again on the same topology adds a new version; the version number is shown next to
+its name.
+
+## Publishing (blueprints)
+
+**Publish**, from the Library's **Your topologies** list, takes one of your own
+saved topologies and offers it as a **blueprint**: a read-only starter that anyone
+on your org can clone into their own private copy. Your original is untouched and
+stays exactly as it was, still listed under Your topologies, still yours to edit and
+re-save.
+
+Publishing shares within your org, not with the public at large.
+
+**Unpublish** takes it back out of the blueprint list. It has no effect on anyone
+who already cloned it; a clone is an independent copy from the moment it is made.
+
+## Cloning
+
+**Use this**, on any blueprint in the Library, always makes a new **private** copy
+that you own and can edit. This is true whether the blueprint is one a teammate
+published or your own: cloning never lets you edit the shared blueprint directly,
+only your own copy of it.
+
+## The mental model
+
+    Save (private)  ->  Publish (share as a blueprint)  ->  others Clone (their own private copy)
+
+Saving keeps a topology to yourself. Publishing turns it into a shared starting
+point without giving anyone write access to it. Cloning is how someone else turns
+that starting point into something they own and can change.
+
+## The Library starts empty
+
+By default the Library has no seeded starter blueprint. It fills up only as people
+save their own topologies and publish some of them for the team. redStack (the
+recommended attack infrastructure stack) is available as an **offense template** in
+the palette, the same way GOAD is available as a range template: load it from
+**Load template**, it is not a seeded blueprint waiting in the Library.
+
+See [[Concepts]] for how templates, topologies, and blueprints fit into the rest of
+the schema, and [[Getting Started]] for loading your first template.

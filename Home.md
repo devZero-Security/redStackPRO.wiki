@@ -76,6 +76,7 @@ Or from source with Python 3.11+ and Node 24. See [[Getting Started]].
 | [[Getting Started]] | Install, run the canvas, first topology |
 | [[Cloud Prerequisites]] | Cloud permissions and local tools, before you deploy |
 | [[Concepts]] | Canvas, topology, export-only model |
+| [[Library and Templates]] | Templates, saving, publishing blueprints, and cloning |
 | [[Deploying a Range]] | SSH key, variables, deploy flow |
 | [[Providers]] | Support matrix and per-provider notes |
 | [[Labs]] | The shipped ranges |
