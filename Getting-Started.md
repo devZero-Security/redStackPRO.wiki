@@ -81,7 +81,7 @@ dev server at it:
 
 ## Skip the canvas
 
-From a source checkout (see Run from source), compile a shipped template from the command line with the same compiler:
+From a source checkout (see Run from source), compile a shipped blueprint from the command line with the same compiler:
 
     redstackpro compile frontend/public/goad/goad-light.json -o export
 

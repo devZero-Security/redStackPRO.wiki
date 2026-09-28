@@ -21,7 +21,7 @@ Terraform and Ansible. Every one of these ships with a walkthrough; see
 | **sccm** | A Configuration Manager (SCCM/MECM) lab. | [docs/solutions/goad-sccm](https://github.com/devZero-Security/redStackPRO/blob/main/docs/solutions/goad-sccm/README.md) |
 | **minilab** | A single-domain AD lab, the quickest GOAD-style range to stand up. | [docs/solutions/goad-minilab](https://github.com/devZero-Security/redStackPRO/blob/main/docs/solutions/goad-minilab/README.md) |
 
-The GOAD templates are derived from
+The GOAD blueprints are derived from
 [GOAD](https://github.com/Orange-Cyberdefense/GOAD) and carry GPLv3. They are data the
 canvas loads; the rest of the project is MIT.
 
@@ -65,7 +65,7 @@ at the top of each page before treating a step as proven. goad (and goad-light a
 goad-mini, generated from it) is validated live, part by part; harbor is verified
 live end to end; goad-wazuh's attack steps follow the validated GOAD series, with
 its detection axis partially verified live. dracarys, nha, sccm, and minilab are
-each marked "authored from the template, not yet run against a live range" on
-their own page.
+each marked, on their own page, as authored from the blueprint and not yet run
+against a live range.
 
 Next: stand one up in [[Deploying a Range]].

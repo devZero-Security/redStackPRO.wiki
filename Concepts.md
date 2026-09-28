@@ -64,12 +64,14 @@ See [[Deploying a Range]] for the fields, the firewall behavior, and
 
 ## Blueprints
 
-A blueprint is a saved topology someone published so others can clone it: a
-read-only starter, not something you edit in place. Cloning one always gives you a
-private copy to edit; the baseline stays put. The shipped labs (GOAD and the rest)
-are templates you load from the canvas, not seeded blueprints; the Library starts
-empty until people save and publish their own. See [[Library and Templates]] for the
-full save, publish, and clone picture.
+A blueprint is a read-only starting point you clone into your own private copy, not
+something you edit in place. Cloning one always gives you a private copy to edit; the
+baseline stays put. There are two kinds. **Shipped blueprints** (the GOAD family, the
+redStack stack, and the rest) load from the canvas with **Load blueprint**. **Published
+blueprints** are topologies someone saved and then published to the Library so others
+can clone them; the Library starts empty until people publish their own. Either way,
+the blueprint is the starting point and your clone of it is a **topology**. See
+[[Library and Templates]] for the full save, publish, and clone picture.
 
 ## Cloud terms used here
 

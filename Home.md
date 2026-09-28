@@ -82,7 +82,7 @@ Or from source with Python 3.11+ and Node 24. See [[Getting Started]].
 | [[Getting Started]] | Install, run the canvas, first topology |
 | [[Cloud Prerequisites]] | Cloud permissions and local tools, before you deploy |
 | [[Concepts]] | Canvas, topology, export-only model |
-| [[Library and Templates]] | Templates, saving, publishing blueprints, and cloning |
+| [[Library and Templates]] | Blueprints, saving, publishing, and cloning |
 | [[Deploying a Range]] | SSH key, variables, deploy flow |
 | [[Providers]] | Support matrix and per-provider notes |
 | [[Labs]] | The shipped ranges |
@@ -97,6 +97,6 @@ Or from source with Python 3.11+ and Node 24. See [[Getting Started]].
 
 ## License
 
-MIT. The GOAD range templates are derived from
+MIT. The GOAD range blueprints are derived from
 [GOAD](https://github.com/Orange-Cyberdefense/GOAD) and carry GPLv3. A devZero
 Security LLC project.

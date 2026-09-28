@@ -55,4 +55,4 @@ tunnel bring-up automatically, so it is not a validation finding.
 Shipped examples that carry a redirector arrive one field short on purpose (see
 `RDR001`). Pass a domain you control:
 
-    redstackpro compile <template> --hostname your-domain.example -o export
+    redstackpro compile <blueprint> --hostname your-domain.example -o export

@@ -57,4 +57,4 @@ invent that. Supply one with `--hostname` or in the inspector. See
 [[Redirectors and Cover Stories]].
 
 **Is it free?**
-Yes, MIT. The GOAD range templates are derived from GOAD and carry GPLv3.
+Yes, MIT. The GOAD range blueprints are derived from GOAD and carry GPLv3.

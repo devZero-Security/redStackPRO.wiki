@@ -1,26 +1,28 @@
 # Library and Templates
 
-redStackPRO has two related but different systems for starting points: shipped
-**templates** you load from the canvas, and your **Library**, where your own saved
-topologies live and where you can offer one as a blueprint for your team to clone.
-This page is the one place that explains what each button actually does.
+redStackPRO has two kinds of starting point, and both are **blueprints**: shipped
+blueprints you load from the canvas, and published blueprints in your **Library**,
+where your own saved topologies live and where you can offer one as a blueprint for
+your team to clone. A blueprint is always a read-only starting point; you clone it
+into your own private **topology**. This page is the one place that explains what
+each button actually does.
 
-## Templates: shipped starting points
+## Shipped blueprints
 
-The **Load blueprint** button, and the Defense templates (GOAD family) and Offense
-templates in the palette, open a shipped starting point, not something stored in
+The **Load blueprint** button, and the Defense blueprints (GOAD family) and Offense
+blueprints in the palette, open a shipped starting point, not something stored in
 your account.
 
-- **Defense templates**, GOAD and the rest, load **locked**. Everything you
+- **Defense blueprints**, GOAD and the rest, load **locked**. Everything you
   can normally do, drag, connect, delete, resize, edit in the inspector, is disabled
   so the baseline stays intact while you explore it. Click **Unlock to edit** when
   you are ready to customize.
-- **Offense templates** load already editable, since they are meant as a
+- **Offense blueprints** load already editable, since they are meant as a
   base to grow from rather than a fixed reference range.
 
-Either way, loading a template never touches the shipped file. It only opens an
+Either way, loading a blueprint never touches the shipped file. It only opens an
 unsaved draft in the canvas. Press **Save** and you get a brand new, fully private
-topology of your own: the template stays exactly as shipped, ready for the next
+topology of your own: the blueprint stays exactly as shipped, ready for the next
 person to load fresh. Once you have saved once, **Duplicate** makes another private
 copy with no link back to the original.
 
@@ -75,9 +77,9 @@ that starting point into something they own and can change.
 
 By default the Library has no seeded starter blueprint. It fills up only as people
 save their own topologies and publish some of them for the team. redStack (the
-recommended attack infrastructure stack) is available as an **Offense template** in
-the palette, the same way GOAD is available as a Defense template: load it from
+recommended attack infrastructure stack) is available as an **Offense blueprint** in
+the palette, the same way GOAD is available as a Defense blueprint: load it from
 **Load blueprint**, it is not a seeded blueprint waiting in the Library.
 
-See [[Concepts]] for how templates, topologies, and blueprints fit into the rest of
-the schema, and [[Getting Started]] for loading your first template.
+See [[Concepts]] for how blueprints and topologies fit into the rest of the schema,
+and [[Getting Started]] for loading your first blueprint.

@@ -209,7 +209,7 @@ validator says so with `RDR001`.
 Supply a domain you control, either in the canvas inspector before you compile, or on
 the command line:
 
-    redstackpro compile <template> --hostname your-domain.example -o export
+    redstackpro compile <blueprint> --hostname your-domain.example -o export
 
 After apply, create the A record the briefing names, pointing your subdomain at the
 redirector's address. A DNS A record is the entry that maps a domain name to an IPv4

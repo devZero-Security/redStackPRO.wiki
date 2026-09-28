@@ -16,7 +16,7 @@ A request missing the validation header or the URI prefix is served the cover pa
 rather than passed to the teamserver.
 
 - Leave the header value blank and the compiler rolls a fresh random one per build. A
-  value shipped in a template is a value everyone already has.
+  value shipped in a blueprint is a value everyone already has.
 - The same value reaches the teamserver through the `fronts` edge, so the C2 profile and
   the redirector cannot drift apart.
 - Known scanners, AV vendors, and TOR exits can be blocked. The bundled blocklist ships
