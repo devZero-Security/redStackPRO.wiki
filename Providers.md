@@ -55,7 +55,7 @@ increase per region in advance:
 
 An EIP shortfall surfaces at provisioning, after the instances are already up, so a
 failed apply leaves them running. Destroy the partial range explicitly (see
-**Teardown** in [[Deploying a Range]]) rather than leaving it to bill.
+**Managing a range: status, start, stop, teardown** in [[Deploying a Range]]) rather than leaving it to bill.
 
 ### vCPUs
 
@@ -146,11 +146,11 @@ or internet gateway routing, not by a port rule.
 |---|---|---|---|---|
 | jumpbox | `operator_source_ranges` | 22 | tcp | operator ssh access |
 | jumpbox | `operator_source_ranges` | 443 | tcp | the Guacamole portal, `access_mode: public` (default) only |
-| jumpbox | `operator_source_ranges` | the `vpn_port` overlay (default 51820 wireguard, 1194 openvpn) | the `vpn_protocol` overlay (udp or tcp) | operator VPN access, `access_mode: wireguard` or `openvpn` only; the portal then sits behind this tunnel instead of on 443 |
+| jumpbox | `operator_source_ranges` | the `vpn_port` overlay (default 51820 WireGuard, 1194 OpenVPN) | the `vpn_protocol` overlay (udp or tcp) | operator VPN access, `access_mode: wireguard` or `openvpn` only; the portal then sits behind this tunnel instead of on 443 |
 | jumpbox | its own segment | all | all | the foothold rule: accepts traffic range hosts initiate back to it, such as a coerced or relayed NTLM callback, or a pivot return |
 | redirector | `0.0.0.0/0` | the `fronts` edge's `listen_port` (443 in every shipped example) | tcp, or udp when the edge's protocol is `dns` | the fronted C2 traffic |
 | redirector | `0.0.0.0/0` | 80 | tcp | the Certbot ACME http-01 challenge, and the http to https redirect |
-| teamserver | the operator(s) that drive it | mythic 7443, sliver 31337, adaptix 4321 | tcp | the C2's own operator control plane. A `none` teamserver opens none: it is a plain Debian box for a custom, operator-supplied C2 (OC2, or a C2 kept for the roadmap such as Cobalt Strike), so redStackPRO stands up no service and opens no control port for it |
+| teamserver | the operator(s) that drive it | Mythic 7443, Sliver 31337, Adaptix 4321 | tcp | the C2's own operator control plane. A `none` teamserver opens none: it is a plain Debian box for a custom, operator-supplied C2 (OC2, or a C2 kept for the roadmap such as Cobalt Strike), so redStackPRO stands up no service and opens no control port for it |
 | collector | senders on a `logs_to` edge | the collector's `ingest_port` overlay, default 5044 | tcp | log shipping ingest, Logstash's beats input by default |
 
 The jumpbox also reaches every host it manages, on 22 (ssh) or 5986 (WinRM), plus
@@ -161,5 +161,4 @@ jumpbox's, so they are not in the table above.
 **WireGuard as a provisioning transport.** Separate from operator `access_mode`
 above, a jumpbox can also be set to reach the hosts *it* manages over a
 WireGuard tunnel instead of ssh (UDP 51820). The generated firewall does not
-open a rule for that port in either provider today. See **WireGuard
-transport** in [[Deploying a Range]].
+open a rule for that port in either provider today.

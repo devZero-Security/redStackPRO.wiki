@@ -1,15 +1,18 @@
 # FAQ
 
 **Do I need anything installed first?**
-Yes, and these are separate from redStackPRO: Terraform, the AWS CLI or the gcloud
-CLI (whichever cloud you target), and a cloud account with credentials and billing
-set up. redStackPRO generates the files; it does not install any of these for you.
+Yes, and these are separate from redStackPRO: Terraform, Python 3.8 or newer, the
+AWS CLI or the gcloud CLI (whichever cloud you target), and a cloud account with
+credentials and billing set up. (ssh and tar are needed too; they ship with macOS,
+Linux, and Git for Windows.) redStackPRO generates the files; it does not install
+any of these for you.
 See [[Getting Started]] and [[Deploying a Range]], and [[Cloud Prerequisites]] for
 the permissions your cloud identity needs and CLI setup quick-starts.
 
 **Does redStackPRO hold my cloud credentials?**
-No. It generates a working directory and hands it to you. You run Terraform and Ansible
-yourself, under your own credentials, on your own machine. See [[Concepts]].
+No. It generates a working directory and hands it to you. You drive the deploy
+yourself, under your own credentials: Terraform runs on your machine, and
+`deploy.sh` installs and runs Ansible on your jumpbox. See [[Concepts]].
 
 **Which providers can I deploy to?**
 GCP and AWS, tested end to end for both target ranges and attack infrastructure. Azure,

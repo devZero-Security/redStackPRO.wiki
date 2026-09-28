@@ -54,8 +54,9 @@ box over it.
 
 Every declared operator gets a Guacamole portal account regardless of access
 mode; the access mode only changes how they reach the portal, not whether
-they have one. A `defense` topology has no `operators` or `access_mode`
-fields: a defense range keeps the plain public portal.
+they have one. A `defense` topology ignores `operators` and `access_mode`
+(the validator warns if they are set): a defense range keeps the plain
+public portal.
 
 See [[Deploying a Range]] for the fields, the firewall behavior, and
 `rsp-operator` for managing operators on a running jumpbox.

@@ -47,7 +47,7 @@ Windows PowerShell (the quoting differs):
 
     ssh-keygen -t ed25519 -f keys\id_ed25519 -N ''
 
-`keys/` sits beside the export's README. Already have a key? Point at it with
+`keys/` sits beside `DEPLOYMENT-GUIDE.md` at the export root. Already have a key? Point at it with
 `REDSTACKPRO_SSH_KEY=/path/to/key`.
 
 ## Fill in the variables
@@ -80,7 +80,7 @@ missing), so `terraform/terraform.tfvars` is managed for you: do not edit it by
 hand.
 
 Authenticate to your cloud first: `aws configure`, then `aws sts get-caller-identity`,
-or `gcloud auth application-default login`. For the full auth steps and the
+or `gcloud auth login` then `gcloud auth application-default login`. For the full auth steps and the
 permissions your identity needs, see [[Cloud Prerequisites]].
 
 ## Operator access: portal or VPN (attack infrastructure only)
@@ -104,7 +104,7 @@ only the client config file does. Each lands at
 `/opt/redstackpro/vpn/<handle>.conf` (or `.ovpn`) on the jumpbox, owned by the
 platform account, so you fetch it yourself over your own ssh session:
 
-    scp -i keys/id_ed25519 admin@<jumpbox-ip>:/opt/redstackpro/vpn/<handle>.conf .
+    scp -i keys/id_ed25519 redop@<jumpbox-ip>:/opt/redstackpro/vpn/<handle>.conf .
 
 Firewall posture changes with the access mode:
 

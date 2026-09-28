@@ -22,8 +22,10 @@ permissions and local tooling, not capacity.
 | Always | `terraform`, `ssh`, `tar`, and Python 3.8 or newer |
 | Never (installs itself) | Ansible: the deploy installs it on the jumpbox over ssh, nothing to add on your machine |
 
-All four local tools ship with Git for Windows, macOS, and any Linux, so the
-deploy runs the same way on all three. On Windows, run `.\deploy.ps1` rather
+Of these, `ssh` and `tar` ship with Git for Windows and come stock on
+macOS and Linux; you install Terraform and a real Python 3.8+ yourself
+(see [[Getting Started]]). Once all four are present the deploy runs the
+same way on all three. On Windows, run `.\deploy.ps1` rather
 than `bash deploy.sh` at a PowerShell prompt: PowerShell's `bash` resolves to
 the WSL launcher, a different filesystem with a different home directory and
 different cloud credentials. `deploy.ps1` finds Git Bash
@@ -112,7 +114,7 @@ account yourself.
 The export touches no other GCP API: no Cloud DNS, no IAM API calls beyond
 what `compute.admin` already covers. A redirector's DNS record is something
 you create at your own registrar, not a GCP resource; see
-[[Deploying-a-Range]].
+[[Deploying a Range]].
 
 ### The GCP quota that actually bites: CPUS_ALL_REGIONS
 

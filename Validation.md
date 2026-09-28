@@ -28,8 +28,8 @@ reachable.
 
 ### Exposure (EXP)
 
-Exposure is a ceiling. `EXP001` through `EXP005` catch a host asking to be more exposed
-than its segment allows. `EXP005` is a host asking for a public address in a segment that
+Exposure is a ceiling. `EXP001` through `EXP003`, plus `EXP005`, catch a host whose exposure does not
+match what its segment allows. `EXP005` is a host asking for a public address in a segment that
 permits none, which would read as exposed and deploy as unreachable.
 
 ### Boot and ordering

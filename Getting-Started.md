@@ -25,8 +25,7 @@ The whole canvas in one container, the API and the web app on one port:
 
 Or pull the published image:
 
-    docker run -p 8000:8000 -v redstackpro-data:/data \
-      ghcr.io/devzero-security/redstackpro:0.9.0
+    docker run -p 8000:8000 -v redstackpro-data:/data ghcr.io/devzero-security/redstackpro:0.9.0
 
 The canvas listens on 8000 inside the container. To serve it on a different host
 port, change the left half of the mapping (`-p 8787:8000`), or set
@@ -53,8 +52,10 @@ PowerShell:
 
 Python 3.11 or newer, and Node 24 for the canvas.
 
-    git clone <this repo> && cd redstackpro
-    python -m venv .venv && . .venv/bin/activate
+    git clone https://github.com/devZero-Security/redStackPRO.git && cd redStackPRO
+    python -m venv .venv
+    . .venv/bin/activate            # bash (Linux / macOS)
+    .venv\Scripts\Activate.ps1      # PowerShell (Windows)
     pip install -e ".[dev]"
 
 The canvas is two processes, the API and the web app:
@@ -88,6 +89,7 @@ Compile a shipped template from the command line with the same compiler:
 
 A complete working directory you unzip and run:
 
+- `DEPLOYMENT-GUIDE.md` at the export root: the step-by-step deploy guide for this export. Open it first.
 - Terraform for the cloud (a root module and `modules/`)
 - Ansible for everything that happens on the hosts
 - `deploy.tfvars` at the export root: the one file you edit before deploying. `deploy.sh` copies it into `terraform/terraform.tfvars` at apply time.

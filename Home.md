@@ -20,6 +20,12 @@
 > **redStackPRO is in prerelease (beta).** The schema and features are still moving.
 > GCP and AWS are tested end to end; Azure, Proxmox, and ESXi are on the roadmap.
 > Expect rough edges, and pin to a released version if you need stability.
+>
+> **Hit a rough edge, or have feedback?** Open an issue at
+> [Issues](https://github.com/devZero-Security/redStackPRO/issues/new/choose). If it was a
+> deploy, attach the scrubbed `logs/deploy-*.log` the run wrote (it records versions,
+> provider, and where it stopped, with secrets removed) so it can be analyzed fast. Your
+> reports shape the release.
 
 redStackPRO is a validation range for TTPs and tooling at production-operations level.
 Built for rehearsing operations, not teaching them from scratch. The shipped labs come
@@ -38,7 +44,7 @@ with their solutions, because those are operator validation references.
 | 1 | **[[Getting Started]]** | Run the canvas in Docker or from source, build your first topology |
 | 2 | **[[Concepts]]** | The canvas, the topology, and the export-only model |
 | 3 | **[[Deploying a Range]]** | The SSH key, the variables, and the deploy flow |
-| 4 | **[[Providers]]** | The GCP, AWS, Azure, Proxmox and ESXi support matrix |
+| 4 | **[[Providers]]** | The GCP, AWS, Azure, Proxmox, and ESXi support matrix |
 | 5 | **[[Labs]]** | The shipped ranges and what each one teaches |
 | 6 | The lab's own walkthrough | Deployed a lab? [[Labs]] links each one's walkthrough (or says it has none yet) |
 
@@ -49,7 +55,7 @@ with their solutions, because those are operator validation references.
 
 ## 🧭 Status
 
-Pre-release, and the topology schema is still moving. The pipeline works end to end: a
+Prerelease, and the topology schema is still moving. The pipeline works end to end: a
 topology compiles to Terraform and Ansible, and the export deploys.
 
 - **GCP and AWS** are supported and tested end to end, for both target ranges and

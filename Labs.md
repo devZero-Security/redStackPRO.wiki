@@ -38,7 +38,7 @@ These are attack-side blueprints, not target ranges, so none of them has a
 walkthrough: there is no AD forest to attack, just infrastructure to stand up and
 use against one of the ranges above.
 
-- **redstack**: the ops blueprint. Redirector, teamservers (Mythic, Sliver, Adaptix),
+- **redStack**: the attack-infrastructure blueprint. Redirector, teamservers (Mythic, Sliver, Adaptix),
   a jumpbox with Guacamole, Kali and Windows operators, and a collector. Blueprint
   only, no walkthrough.
 - **split-horizon**: two front doors that do not share a fate, Apache fronting Sliver
