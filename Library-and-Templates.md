@@ -7,7 +7,7 @@ This page is the one place that explains what each button actually does.
 
 ## Templates: shipped starting points
 
-The **Load template** button, and the Defense templates (GOAD family) and Offense
+The **Load blueprint** button, and the Defense templates (GOAD family) and Offense
 templates in the palette, open a shipped starting point, not something stored in
 your account.
 
@@ -77,7 +77,7 @@ By default the Library has no seeded starter blueprint. It fills up only as peop
 save their own topologies and publish some of them for the team. redStack (the
 recommended attack infrastructure stack) is available as an **Offense template** in
 the palette, the same way GOAD is available as a Defense template: load it from
-**Load template**, it is not a seeded blueprint waiting in the Library.
+**Load blueprint**, it is not a seeded blueprint waiting in the Library.
 
 See [[Concepts]] for how templates, topologies, and blueprints fit into the rest of
 the schema, and [[Getting Started]] for loading your first template.

@@ -72,7 +72,7 @@ dev server at it:
 
 ## Your first topology
 
-1. Open the canvas and click **Load template** to open a shipped starting point (for example goad-light).
+1. Open the canvas and click **Load blueprint** to open a shipped starting point (for example goad-light).
 2. Choose your cloud in the toolbar provider selector (GCP or AWS).
 3. Edit it if you want. A shipped lab opens read-only so the baseline is safe. See
    [[Library and Templates]] for what loading, saving, and publishing each do.
