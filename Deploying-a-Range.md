@@ -24,8 +24,10 @@ re-checking.
   running On-Demand vCPU limit. Raise it before large deploys.
 - Kali: a Kali operator needs a one-time Marketplace subscription on the account, per
   region. redStackPRO touches no account, so you subscribe once per region.
-- Key pair name: it is region-global and defaults to `<prefix>-key`, so keep the
-  topology prefix unique per range to avoid a collision.
+- Concurrent ranges: give each a distinct prefix so its host names stay
+  distinguishable. Account-global names (the key pair and the auto-stop IAM role)
+  carry an automatic per-deployment suffix, so ranges in one account never collide,
+  in the same region or across regions.
 
 See [[Providers]] for the quota table and the increase commands.
 
@@ -251,6 +253,11 @@ tracks nothing after Download, and one export knows nothing about another. The
 recommended pattern is one folder per range, each with its own `deploy.tfvars` and
 its own state, and you run `manage.sh status` (or `.\manage.ps1 status`) per range
 from inside its folder. Teardown is likewise per folder.
+
+Give each range a distinct **prefix** (the field next to the topology name on the
+canvas) so its host names stay clear across your folders. The few account-global
+cloud names carry an automatic per-deployment suffix, so concurrent ranges in one
+account or project never collide, whether in one region or several.
 
 ## Providers
 
