@@ -31,17 +31,17 @@ tfvars entries in the export. Derived fields become references you never see.
 
 ## Two modes
 
-A topology has a `mode`, either `artie` or `haven`.
+A topology has a `mode`, either `offense` or `defense`.
 
-- `artie` builds attack infrastructure (redirectors, teamservers, operators).
-- `haven` builds a target environment (an Active Directory range and its hosts).
+- `offense` builds attack infrastructure (redirectors, teamservers, operators).
+- `defense` builds a target environment (an Active Directory range and its hosts).
 
 Mode gates the canvas palette and chrome. The compiler treats both the same: one
 model, one validator, one export shape.
 
 ## Operator access
 
-An `artie` stack's jumpbox decides how your team reaches it. The default,
+An `offense` stack's jumpbox decides how your team reaches it. The default,
 `access_mode: public`, keeps the Guacamole portal open to the internet (scoped
 to `operator_source_ranges`), the same as every other node kind.
 
@@ -54,7 +54,7 @@ box over it.
 
 Every declared operator gets a Guacamole portal account regardless of access
 mode; the access mode only changes how they reach the portal, not whether
-they have one. A `haven` topology has no `operators` or `access_mode`
+they have one. A `defense` topology has no `operators` or `access_mode`
 fields: a defense range keeps the plain public portal.
 
 See [[Deploying a Range]] for the fields, the firewall behavior, and
@@ -91,7 +91,7 @@ Plain definitions, not exhaustive ones:
 
 ## Schema version
 
-The topology schema (currently `0.6.0`) and the product version (`0.9.0`, this
+The topology schema (currently `0.7.0`) and the product version (`0.9.0`, this
 release) are two different numbers. The schema is what a topology document is
 validated against; the product version is the release of redStackPRO itself. A
 schema bump does not necessarily mean a new product release, and vice versa, so

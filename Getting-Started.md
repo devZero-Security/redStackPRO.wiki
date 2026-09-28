@@ -93,6 +93,6 @@ A complete working directory you unzip and run:
 - `deploy.tfvars` at the export root: the one file you edit before deploying. `deploy.sh` copies it into `terraform/terraform.tfvars` at apply time.
 - `deploy.sh` (and `deploy.ps1` for Windows PowerShell) to apply and provision
 - `manage.sh` (and `manage.ps1`) with `status`, `start`, `stop`, and `teardown` to check on, pause, resume, and tear down the range
-- a mode-named briefing (`HAVEN-BRIEFING.md` for a defense range, `ARTIE-BRIEFING.md` for attack infrastructure) with the credentials and what is planted where
+- a mode-named briefing (`DEFENSE-BRIEFING.md` for a defense range, `OFFENSE-BRIEFING.md` for attack infrastructure) with the credentials and what is planted where
 
 See [[Deploying a Range]] for the deploy flow.

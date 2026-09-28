@@ -117,7 +117,7 @@ Firewall posture changes with the access mode:
   `operator_source_ranges` in its place. The jumpbox keeps the same public IP
   either way; it is the VPN endpoint too.
 
-`ARTIE-BRIEFING.md` in the export gets an "Operators & VPN access" section
+`OFFENSE-BRIEFING.md` in the export gets an "Operators & VPN access" section
 listing the endpoint (jumpbox public IP plus port and protocol), each
 operator's portal account, and the path to their credential file, with the
 `scp` line to fetch it.
@@ -134,7 +134,7 @@ Add or remove a teammate on a running jumpbox without a redeploy:
 and keeps a durable roster at `/opt/redstackpro/vpn/operators.json`, so an
 operator added this way survives the next redeploy.
 
-A HAVEN range ignores all of this: `operators`, `access_mode`, and the rest
+A defensive range ignores all of this: `operators`, `access_mode`, and the rest
 are attack-infrastructure-only fields, and a defense range keeps the plain
 public portal.
 
@@ -173,7 +173,7 @@ managed hosts sit on a private subnet nothing else can reach, so provisioning ru
 inside the range rather than from your laptop. Your cloud credentials stay on your
 machine throughout.
 
-`ARTIE-BRIEFING.md` (attack infrastructure) or `HAVEN-BRIEFING.md` (a range) in
+`OFFENSE-BRIEFING.md` (attack infrastructure) or `DEFENSE-BRIEFING.md` (a range) in
 the export lists the credentials and what is planted where.
 
 ## Deploy logs, for troubleshooting

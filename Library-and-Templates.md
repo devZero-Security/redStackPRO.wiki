@@ -11,11 +11,11 @@ The **Load template** button, and the Range Templates (GOAD family) and offense
 templates in the palette, open a shipped starting point, not something stored in
 your account.
 
-- **HAVEN (defense) templates**, GOAD and the rest, load **locked**. Everything you
+- **Defense templates**, GOAD and the rest, load **locked**. Everything you
   can normally do, drag, connect, delete, resize, edit in the inspector, is disabled
   so the baseline stays intact while you explore it. Click **Unlock to edit** when
   you are ready to customize.
-- **ARTIE (offense) templates** load already editable, since they are meant as a
+- **Offense templates** load already editable, since they are meant as a
   base to grow from rather than a fixed reference range.
 
 Either way, loading a template never touches the shipped file. It only opens an
