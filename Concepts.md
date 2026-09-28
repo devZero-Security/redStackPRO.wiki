@@ -71,7 +71,7 @@ redStack stack, and the rest) load from the canvas with **Load blueprint**. **Pu
 blueprints** are topologies someone saved and then published to the Library so others
 can clone them; the Library starts empty until people publish their own. Either way,
 the blueprint is the starting point and your clone of it is a **topology**. See
-[[Library and Templates]] for the full save, publish, and clone picture.
+[[Library and Blueprints]] for the full save, publish, and clone picture.
 
 ## Cloud terms used here
 

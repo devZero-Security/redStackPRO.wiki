@@ -1,4 +1,4 @@
-# Library and Templates
+# Library and Blueprints
 
 redStackPRO has two kinds of starting point, and both are **blueprints**: shipped
 blueprints you load from the canvas, and published blueprints in your **Library**,

@@ -4,7 +4,7 @@
 - [[Getting Started]]
 - [[Cloud Prerequisites]]
 - [[Concepts]]
-- [[Library and Templates]]
+- [[Library and Blueprints]]
 - [[Deploying a Range]]
 - [[Providers]]
 - [[Labs]]
