@@ -72,7 +72,7 @@ dev server at it:
 
 ## Your first topology
 
-1. Open the canvas and use **Load template** (the button, or the mode palette) to open a shipped starting point (for example goad-light).
+1. Open the canvas and click **Load template** to open a shipped starting point (for example goad-light).
 2. Choose your cloud in the toolbar provider selector (GCP or AWS).
 3. Edit it if you want. A shipped lab opens read-only so the baseline is safe. See
    [[Library and Templates]] for what loading, saving, and publishing each do.
@@ -81,7 +81,7 @@ dev server at it:
 
 ## Skip the canvas
 
-Compile a shipped template from the command line with the same compiler:
+From a source checkout (see Run from source), compile a shipped template from the command line with the same compiler:
 
     redstackpro compile frontend/public/goad/goad-light.json -o export
 

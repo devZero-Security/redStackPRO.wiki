@@ -1,17 +1,16 @@
 # Automation and Agents
 
-redStackPRO is operated by a human first, by hand on the canvas. It is also built so
-an operator can bring their own choice of agents or LLMs to augment that work:
-composing a topology, validating it, and compiling it to a runnable export are all
+redStackPRO is operated by a human on the canvas, and it is also legible to agents.
+Composing a topology, validating it, and compiling it to a runnable export are all
 available over a documented API and a command line, and a topology is plain JSON
-against a published schema. The human stays primary and in charge; an agent is a
-secondary, operator-chosen augmentation. An agent can read the repository and the
-schema, learn how the tool works, and build and manipulate topologies on the
-operator's behalf.
+against a published schema, so an operator can point their own agent or LLM at it to
+read the repository and schema, learn how the tool works, and build and manipulate
+topologies on their behalf. The human stays primary and in charge; an agent is a
+secondary, operator-chosen augmentation.
 
-This is about legibility and headless operation. redStackPRO does not host a shared
-API for third parties to call. You run your own instance and operate it, or let
-your own agent operate it, at the same trust as the person who started it.
+redStackPRO does not host a shared API for third parties to call. You run your own
+instance and operate it, or let your own agent operate it, at the same trust as the
+person who started it.
 
 ## What an agent reads
 

@@ -20,6 +20,15 @@ Proxmox, and ESXi are on the roadmap, not yet supported. Proxmox and ESXi cannot
 allocate a public address on their own, so redirector reachability there depends on a
 network redStackPRO does not control. See [[Providers]].
 
+**Can multiple operators share one deployment?**
+Yes, on an Offense (attack infrastructure) jumpbox. Name your `operators` (handle
+plus role) and each gets their own Guacamole portal login on the shared lab
+password. Set the jumpbox `access_mode` to `wireguard` or `openvpn` and every
+operator also gets a personal VPN credential generated on the jumpbox at apply. Add
+or remove a teammate on a running box with `sudo rsp-operator add <handle>`. A
+Defense range ignores `operators` and `access_mode` and keeps the plain public
+portal. See [[Deploying a Range]].
+
 **What is the difference between the canvas and the topology?**
 The canvas is the surface you work on. The topology is what you build on it, the
 infrastructure as nodes and edges. The topology is the thing that compiles and deploys.

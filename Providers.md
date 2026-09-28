@@ -150,7 +150,7 @@ or internet gateway routing, not by a port rule.
 | jumpbox | its own segment | all | all | the foothold rule: accepts traffic range hosts initiate back to it, such as a coerced or relayed NTLM callback, or a pivot return |
 | redirector | `0.0.0.0/0` | the `fronts` edge's `listen_port` (443 in every shipped example) | tcp, or udp when the edge's protocol is `dns` | the fronted C2 traffic |
 | redirector | `0.0.0.0/0` | 80 | tcp | the Certbot ACME http-01 challenge, and the http to https redirect |
-| teamserver | the operator(s) that drive it | Mythic 7443, Sliver 31337, Adaptix 4321 | tcp | the C2's own operator control plane. A `none` teamserver opens none: it is a plain Debian box for a custom, operator-supplied C2 (OC2, or a C2 kept for the roadmap such as Cobalt Strike), so redStackPRO stands up no service and opens no control port for it |
+| teamserver | the operator(s) that drive it | Mythic 7443, Sliver 31337, Adaptix 4321 | tcp | the C2's own operator control plane (a `none` teamserver opens none; see the note below) |
 | collector | senders on a `logs_to` edge | the collector's `ingest_port` overlay, default 5044 | tcp | log shipping ingest, Logstash's beats input by default |
 
 The jumpbox also reaches every host it manages, on 22 (ssh) or 5986 (WinRM), plus
@@ -162,3 +162,7 @@ jumpbox's, so they are not in the table above.
 above, a jumpbox can also be set to reach the hosts *it* manages over a
 WireGuard tunnel instead of ssh (UDP 51820). The generated firewall does not
 open a rule for that port in either provider today.
+
+**The `none` teamserver.** A `none` teamserver stands up no service. It is a plain
+Debian box for a custom, operator-supplied C2 (OC2, or a C2 kept for the roadmap such
+as Cobalt Strike), so redStackPRO opens no control port for it.

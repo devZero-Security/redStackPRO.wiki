@@ -12,8 +12,8 @@ how it connects, not AWS resource types or Proxmox bridges.
 ## Node kinds
 
 A node's kind is what it is: network, segment, teamserver, redirector, collector,
-jumpbox, operator box. Containers are node kinds too, so every edge endpoint is a
-bare node id.
+jumpbox, operator box. Grouping kinds like network and segment are nodes as well,
+not a separate container layer, so every edge endpoint is just a node id.
 
 ## Edges
 
@@ -42,8 +42,9 @@ model, one validator, one export shape.
 ## Operator access
 
 An `offense` stack's jumpbox decides how your team reaches it. The default,
-`access_mode: public`, keeps the Guacamole portal open to the internet (scoped
-to `operator_source_ranges`), the same as every other node kind.
+`access_mode: public`, keeps the Guacamole portal (Apache Guacamole, a
+browser-based remote-desktop gateway) open to the internet, restricted to the
+CIDRs listed in `operator_source_ranges`.
 
 Set `access_mode` to `wireguard` or `openvpn` instead and the jumpbox becomes a
 personal VPN endpoint for each declared `operator`: apply generates a private
@@ -124,17 +125,17 @@ See [[Deploying a Range]] for what you do with the export.
    laptop, so `deploy.sh`:
    - reads the jumpbox's public address and the shared lab password from
      `terraform output`, and fills the generated inventory's address placeholders;
-   - waits for the jumpbox to accept ssh, then installs `screen`, `python3-pip`, and
-     `ansible-core` (with `pypsrp`, `PySocks`, `requests`) on the jumpbox over ssh,
+   - waits for the jumpbox to accept SSH, then installs `screen`, `python3-pip`, and
+     `ansible-core` (with `pypsrp`, `PySocks`, `requests`) on the jumpbox over SSH,
      since the export ships no Ansible binary of its own;
-   - copies your private ssh key onto the jumpbox, tars the generated `ansible/`
+   - copies your private SSH key onto the jumpbox, tars the generated `ansible/`
      tree onto it, and runs `ansible-galaxy collection install` there;
    - launches `ansible-playbook ansible/site.yml` on the jumpbox itself, inside a
      detached `screen` session, so the build keeps going if you disconnect.
 
-The jumpbox's own play connects to itself locally rather than over ssh, because a
-cloud VM cannot ssh to its own public address. From the jumpbox, a Linux host is
-then reached by ssh `ProxyJump` at its private address, and a Windows host is
+The jumpbox's own play connects to itself locally rather than over SSH, because a
+cloud VM cannot SSH to its own public address. From the jumpbox, a Linux host is
+then reached by SSH `ProxyJump` at its private address, and a Windows host is
 reached directly over WinRM at its private address, since the play is already
 running inside the private network by the time it gets there.
 
@@ -145,5 +146,5 @@ not restrict egress by port, only by whether a segment allows it at all (see
 [[Providers]]); every shipped jumpbox segment allows it.
 
 Your cloud credentials never leave your machine: only the Terraform step touches
-them. The jumpbox receives an ssh key and the generated playbooks, never your cloud
+them. The jumpbox receives an SSH key and the generated playbooks, never your cloud
 login.

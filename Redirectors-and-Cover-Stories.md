@@ -15,12 +15,16 @@ without changing the name.
 A request missing the validation header or the URI prefix is served the cover page
 rather than passed to the teamserver.
 
-- Left blank, the compiler rolls a fresh random gating token per build. A value shipped
-  in a template is a value everyone already has.
-- The same value reaches the teamserver through the front's edge, so the C2 profile and
+- Leave the header value blank and the compiler rolls a fresh random one per build. A
+  value shipped in a template is a value everyone already has.
+- The same value reaches the teamserver through the `fronts` edge, so the C2 profile and
   the redirector cannot drift apart.
-- TLS is from Let's Encrypt or self-signed, with optional blocking of known scanners,
-  AV vendors, and TOR exits. The bundled blocklist ships with the redirector role.
+- Known scanners, AV vendors, and TOR exits can be blocked. The bundled blocklist ships
+  with the redirector role.
+
+## Certificates
+
+TLS is from Let's Encrypt or self-signed.
 
 ## Cover stories
 

@@ -10,7 +10,7 @@ lets tooling react; the prose says what to do.
 
 ## Findings
 
-The current codes, by family. The full text for each lives in `docs/validation.md`.
+The families you meet most often are below. The full list, with the text for every code, is in `docs/validation.md`. The other families cover naming (NAM), networks and segments (NET), referential integrity (REF), cardinality (CAR), provider capability (CAP), the range model (RNG), VPN access (VPN), peering (PEER), endpoint kinds (END), collectors (LOG), and fronting (FRT).
 
 ### Redirectors (RDR)
 
@@ -22,22 +22,33 @@ The current codes, by family. The full text for each lives in `docs/validation.m
 
 ### Management path (MGT)
 
-Findings that keep every managed host reachable. `MGT001`, for example, catches a host
-with no management path: nothing manages its segment or network, and it is not directly
-reachable.
+Keeps every managed host reachable.
+
+- `MGT001` (error): a host has no management path. Nothing manages its segment or
+  network, and it is not directly reachable. The jumpbox, and any host that already
+  holds a public address, are exempt.
 
 ### Exposure (EXP)
 
-Exposure is a ceiling. `EXP001` through `EXP003`, plus `EXP005`, catch a host whose exposure does not
-match what its segment allows. `EXP005` is a host asking for a public address in a segment that
-permits none, which would read as exposed and deploy as unreachable.
+Exposure is a ceiling: a host cannot be more reachable than its segment allows.
+
+- `EXP001` (error): a jumpbox or redirector with no public address, because its segment
+  forbids one or its own `public_address` is false.
+- `EXP002` (error): a teamserver, collector, or operator holding a public address.
+  Public addresses belong only on redirectors and jumpboxes.
+- `EXP003` (error): a host in a segment with `egress: none` that still needs a package
+  installed. Nothing installs offline.
+- `EXP005` (error): a host asking for a public address in a segment whose exposure
+  permits none, which would read as exposed and deploy as unreachable.
 
 ### Boot and ordering
 
-- `BOOT001` (warning): a jumpbox on a WireGuard transport needs a two-stage play order,
-  because Ansible cannot configure WireGuard over WireGuard.
 - `ORD001` (error): a cycle in the play order derived from the edges. It means the
   topology is wrong, not the ordering logic.
+
+A jumpbox on a WireGuard transport gets a two-stage play order in the export, because
+Ansible cannot configure WireGuard over WireGuard. The compiler splits bootstrap from
+tunnel bring-up automatically, so it is not a validation finding.
 
 ## Compiling a shipped example
 

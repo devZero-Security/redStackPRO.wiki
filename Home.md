@@ -42,11 +42,11 @@ with their solutions, because those are operator validation references.
 | Step | Page | What you do |
 | ---- | ---- | ----------- |
 | 1 | **[[Getting Started]]** | Run the canvas in Docker or from source, build your first topology |
-| 2 | **[[Concepts]]** | The canvas, the topology, and the export-only model |
-| 3 | **[[Deploying a Range]]** | The SSH key, the variables, and the deploy flow |
-| 4 | **[[Providers]]** | The GCP, AWS, Azure, Proxmox, and ESXi support matrix |
-| 5 | **[[Labs]]** | The shipped ranges and what each one teaches |
-| 6 | The lab's own walkthrough | Deployed a lab? [[Labs]] links each one's walkthrough (or says it has none yet) |
+| 2 | **[[Cloud Prerequisites]]** | Cloud permissions, local tools, and auth, before you deploy |
+| 3 | **[[Concepts]]** | The canvas, the topology, and the export-only model |
+| 4 | **[[Deploying a Range]]** | The SSH key, the variables, and the deploy flow |
+| 5 | **[[Providers]]** | The GCP, AWS, Azure, Proxmox, and ESXi support matrix |
+| 6 | **[[Labs]]** | The shipped ranges, what each one teaches, and a link to each one's walkthrough (or a note that it has none yet) |
 
 > [!TIP]
 > Driving it from code or your own choice of agent? See **[[Automation and Agents]]**.

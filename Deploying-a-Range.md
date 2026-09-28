@@ -12,6 +12,9 @@ is not in the loop once you press Download.
 
 ## Check AWS quotas first (per region)
 
+AWS only. On GCP, confirm a billing-enabled project and your `CPUS_ALL_REGIONS`
+quota first (see [[Providers]]), then continue at **Make an SSH key**.
+
 On AWS, scope your quotas for the target region before the first apply. A compile does
 not check them, and a shortfall surfaces mid-apply, after instances are up, leaving
 partial infrastructure to destroy. Each item is per region, so a new region means
@@ -99,19 +102,19 @@ control it, both optional:
   `udp` or `tcp` (WireGuard is udp only; OpenVPN can run tcp/443 to get
   through a restrictive network).
 
-On a VPN access mode, apply also generates each operator a personal client
-credential on the jumpbox itself: a WireGuard `.conf` or an OpenVPN `.ovpn`.
-The keys are generated on the jumpbox and never leave it or enter the export,
-only the client config file does. Each lands at
-`/opt/redstackpro/vpn/<handle>.conf` (or `.ovpn`) on the jumpbox, owned by the
-platform account, so you fetch it yourself over your own ssh session:
+With a VPN access mode, apply also creates a personal client config for each
+operator on the jumpbox, a WireGuard `.conf` or an OpenVPN `.ovpn`. The private
+keys stay on the jumpbox and never enter the export; only the client config
+file does. Each lands at `/opt/redstackpro/vpn/<handle>.conf` (or `.ovpn`),
+owned by the platform account, so you fetch it yourself over your own ssh
+session:
 
     scp -i keys/id_ed25519 redop@<jumpbox-ip>:/opt/redstackpro/vpn/<handle>.conf .
 
 Firewall posture changes with the access mode:
 
 - `public` (default): both ssh (22) and the Guacamole portal (443) stay open
-  to `operator_source_ranges`, same as today.
+  to `operator_source_ranges`.
 - `wireguard` or `openvpn`: ssh (22) stays open to `operator_source_ranges` so
   the admin can keep deploying and managing the box, the public portal (443)
   closes to the internet and is reached instead over the tunnel at the
@@ -194,6 +197,9 @@ that ask for it: if a deploy fails, or a range comes up wrong, attach the
 newest `logs/deploy-*.log` to the issue.
 
 ## Redirectors need a real domain
+
+If your topology has a redirector, set its domain before you compile: an export
+built without it must be recompiled, not patched after apply.
 
 A redirector is the one host that answers to the internet by name. A domain has to be
 registered and pointed at the box by a human, and nothing can invent one. Any shipped

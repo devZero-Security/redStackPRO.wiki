@@ -36,7 +36,8 @@ tends to take. Walkthrough:
 
 These are attack-side blueprints, not target ranges, so none of them has a
 walkthrough: there is no AD forest to attack, just infrastructure to stand up and
-use against one of the ranges above.
+use against one of the ranges above. See [[Redirectors and Cover Stories]] for the
+redirector and cover-story mechanics these blueprints put in front of a teamserver.
 
 - **redStack**: the attack-infrastructure blueprint. Redirector, teamservers (Mythic, Sliver, Adaptix),
   a jumpbox with Guacamole, Kali and Windows operators, and a collector. Blueprint
@@ -57,7 +58,7 @@ use against one of the ranges above.
 The walkthrough solutions ship alongside the ranges, under `docs/solutions/` in the
 repo (linked per lab above). The written solution for a lab is generated from, or
 hand-authored against, the same topology, so it matches what was deployed. For
-detection work, each escalation edge is a known test case.
+detection work, each escalation edge is a known test case; see [[Validation]].
 
 Not every walkthrough has been run against a live deploy yet: read the status line
 at the top of each page before treating a step as proven. goad (and goad-light and
@@ -66,3 +67,5 @@ live end to end; goad-wazuh's attack steps follow the validated GOAD series, wit
 its detection axis partially verified live. dracarys, nha, sccm, and minilab are
 each marked "authored from the template, not yet run against a live range" on
 their own page.
+
+Next: stand one up in [[Deploying a Range]].
