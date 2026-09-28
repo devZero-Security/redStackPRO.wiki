@@ -209,38 +209,6 @@ address; you create it in your domain registrar's or DNS provider's control pane
 (wherever you manage the domain), not anywhere in redStackPRO. See
 [[Redirectors and Cover Stories]].
 
-## Known limitations and roadmap
-
-### WireGuard transport, jumpbox to hosts (partial, roadmap)
-
-> [!NOTE]
-> This is a different field from the operator `access_mode` covered above under
-> **Operator access: portal or VPN**. `access_mode` (including its WireGuard
-> option) is how your team reaches the jumpbox and its Guacamole portal, and is
-> fully supported. The `transport` field below is about how the jumpbox itself
-> reaches the hosts it provisions, and is only partially built. Do not confuse
-> the two.
-
-A jumpbox's `transport` overlay can be set to `wireguard` instead of the default
-`ssh`, meaning it would reach the hosts it manages over a WireGuard tunnel rather
-than plain ssh. Treat this as a partially built capability, not a supported deploy
-mode. What actually happens today:
-
-- The jumpbox role does bring up a real WireGuard server on UDP 51820, generating
-  its own server keypair at first run and starting `wg-quick@wg0`.
-- Peers are not generated from the topology. The role says so directly when it
-  finishes installing: add operator peers by hand with `wg set`.
-- The generated firewall opens no rule for that port on either GCP or AWS, so the
-  tunnel is not reachable from outside until you open it yourself.
-- The validator flags a `wireguard` transport with `BOOT001`: reaching the range
-  over WireGuard needs a two stage play order, because Ansible cannot configure
-  WireGuard over WireGuard, so the initial bootstrap still has to run over plain
-  ssh on the private address first.
-
-The server comes up, but the peer wiring and the firewall rule needed to reach it
-from outside do not exist yet. Use the default `ssh` transport for a supported
-deploy.
-
 ## Managing a range: status, start, stop, teardown
 
 Every jumpbox export ships a lifecycle script, `manage.sh` (and `manage.ps1` for
