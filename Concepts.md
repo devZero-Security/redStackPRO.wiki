@@ -93,15 +93,6 @@ Plain definitions, not exhaustive ones:
 - **On-Demand**: the cloud's default, pay-as-you-go pricing for a running instance,
   as opposed to a reserved or spot instance.
 
-## Schema version
-
-The topology schema (currently `0.7.0`) and the product version (`0.9.0`, this
-release) are two different numbers. The schema is what a topology document is
-validated against; the product version is the release of redStackPRO itself. A
-schema bump does not necessarily mean a new product release, and vice versa, so
-check which one an example or a bug report is pinned to before assuming it is
-current.
-
 ## The export-only model
 
 redStackPRO generates code and hands it to you. It does not apply Terraform, run
