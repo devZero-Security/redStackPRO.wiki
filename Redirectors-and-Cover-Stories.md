@@ -22,6 +22,28 @@ rather than passed to the teamserver.
 - Known scanners, AV vendors, and TOR exits can be blocked. The bundled blocklist ships
   with the redirector role.
 
+## The payload recipe
+
+A beacon reaches a teamserver by calling the redirector's domain under the teamserver's
+URI prefix while sending the gating header. A request missing any of the three is served
+the cover site and never forwarded, so a payload has to set all three:
+
+- **Callback domain**: the redirector's hostname.
+- **URI prefix**: the path that selects the teamserver behind the front, called as
+  `https://<domain>/<prefix>/...`.
+- **Gating header**: the header name and value the compiler set for the build.
+
+The generated `OFFENSE-BRIEFING.md` lists all three per redirector, so the values match
+the deployed range. See [[Deploying a Range]].
+
+## Checking a redirector
+
+On the redirector, `sudo rsp-check` runs an on-box check of the whole front: the web
+server and ports 80 and 443, the cover site served to an ungated request, and for each
+fronted teamserver that the gating header changes the response and the backend is
+reachable. It ends by printing the payload call to use. From your own machine,
+`python verify.py doors .` in the export checks the same front doors from outside.
+
 ## Certificates
 
 TLS is from Let's Encrypt or self-signed.

@@ -181,6 +181,27 @@ machine throughout.
 `OFFENSE-BRIEFING.md` (attack infrastructure) or `DEFENSE-BRIEFING.md` (a range) in
 the export lists the credentials and what is planted where.
 
+## Verify the deployment
+
+The export ships `verify.py` next to `deploy.sh`. It checks a live range against the
+export that built it and exits 0 (all passed), 1 (a check failed), or 2 (the checks
+could not run).
+
+    python verify.py doors .     # redirector front doors, probed from outside
+    python verify.py stack .     # the range over SSH from the jumpbox
+
+`doors` validates each redirector's TLS chain for its cert source, that every front
+door serves its cover page, that decoys differ between doors, that the gating header
+is enforced (an ungated request is turned away), and that one door's header value
+does not open another. `stack` logs in over the jumpbox and checks that provisioning
+finished, the Guacamole portal answers, the stock `guacadmin` account is gone, each
+teamserver holds 443, and each redirector carries its certificate tool. Add `--plan`
+to list the checks without running them.
+
+On an offense range, `sudo rsp-check` on a redirector runs the same front-door checks
+from the box itself, and `OFFENSE-BRIEFING.md` carries the C2 payload recipe (see
+[[Redirectors and Cover Stories]]).
+
 ## Deploy logs, for troubleshooting
 
 Every run of `deploy.sh` (and `deploy.ps1`, which just calls it) writes one
