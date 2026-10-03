@@ -267,6 +267,12 @@ Windows PowerShell:
   they stop billing for compute (GCP and AWS both support this live), and `start`
   brings them back without a redeploy.
 - `teardown`: destroys the range. Confirm the plan it shows before approving it.
+- `teardown --force`: recovery for an interrupted deploy. If you stop `deploy.sh`
+  partway (Ctrl-C, a closed terminal), the cloud can hold instances Terraform
+  created but never recorded in its state. A plain `teardown` cannot see those and
+  may fail trying to destroy a network they still sit in. `--force` deletes this
+  deployment's instances in the cloud first, then destroys the rest, so nothing is
+  left billing. After a clean teardown, re-running `deploy.sh` starts fresh.
 
 If you deployed redStack (attack infrastructure) and a range as separate exports,
 each has its own `terraform/` state in its own folder and needs its own teardown:
