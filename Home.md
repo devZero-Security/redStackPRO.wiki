@@ -4,7 +4,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/license-MIT-3B9EFF" alt="MIT license">
-  <img src="https://img.shields.io/badge/version-0.9.0-CF2127" alt="version 0.9.0">
+  <img src="https://img.shields.io/github/v/release/devZero-Security/redStackPRO?color=CF2127&label=version" alt="latest version">
   <img src="https://img.shields.io/badge/providers-GCP%20%7C%20AWS-3B9EFF" alt="providers GCP and AWS">
   <img src="https://img.shields.io/badge/status-prerelease%20beta-A97BFF" alt="status prerelease beta">
   <img src="https://img.shields.io/badge/exports-Terraform%20%2B%20Ansible-844FBA?logo=terraform&logoColor=white" alt="Terraform and Ansible">
