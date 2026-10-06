@@ -25,7 +25,7 @@ The whole canvas in one container, the API and the web app on one port:
 
 Or pull the published image:
 
-    docker run -p 8000:8000 -v redstackpro-data:/data ghcr.io/devzero-security/redstackpro:0.9.0
+    docker run -p 8000:8000 -v redstackpro-data:/data ghcr.io/devzero-security/redstackpro:latest
 
 The canvas listens on 8000 inside the container. To serve it on a different host
 port, change the left half of the mapping (`-p 8787:8000`), or set

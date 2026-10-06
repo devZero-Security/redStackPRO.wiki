@@ -19,11 +19,11 @@ permissions and local tooling, not capacity.
 
 | | |
 |---|---|
-| Always | `terraform`, `ssh`, `tar`, and Python 3.8 or newer |
+| Always | `terraform`, `ssh`, `tar`, and Python 3.11 or newer |
 | Never (installs itself) | Ansible: the deploy installs it on the jumpbox over ssh, nothing to add on your machine |
 
 Of these, `ssh` and `tar` ship with Git for Windows and come stock on
-macOS and Linux; you install Terraform and a real Python 3.8+ yourself
+macOS and Linux; you install Terraform and a real Python 3.11+ yourself
 (see [[Getting Started]]). Once all four are present the deploy runs the
 same way on all three. On Windows, run `.\deploy.ps1` rather
 than `bash deploy.sh` at a PowerShell prompt: PowerShell's `bash` resolves to
@@ -37,7 +37,7 @@ The deploy also looks for a working Python at `python3`, `python`, or `py`,
 in that order, and runs a quick check rather than trusting `PATH`: on
 Windows, the Microsoft Store's `python3` stub is on `PATH` by default and
 merely prints an advert, so a plain `command -v` check would pass and then
-fail on the first real use. Install a real Python 3.8+ if none of the three
+fail on the first real use. Install a real Python 3.11+ if none of the three
 runs.
 
 ## Cloud identity permissions
