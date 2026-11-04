@@ -29,7 +29,13 @@ What has been deployed and validated on Azure:
 - **Target ranges:** `minilab` (domain controller promotion over WinRM),
   `goad-light`, and `goad-wazuh` (child domain promotion, the parent and child
   trust, MSSQL, and the Wazuh manager and agents).
-- **Full GOAD and dracarys:** TODO-AZURE-GOAD-RESULT
+- **Full GOAD and dracarys:** both deployed clean and validated. Full GOAD: both
+  forests and the cross-forest trust, ADCS on ESSOS-CA, and MSSQL. dracarys: the
+  KeePass vault and a Linux host joined to the domain.
+- **The beacon path:** from an Azure offense range, a Sliver beacon launched as
+  patient zero in full GOAD called back through the redirector, and the GOAD
+  playbook checks for recon, AS-REP roasting, Kerberoasting, ADCS enumeration, and
+  MSSQL impersonation ran through it.
 
 Notes that differ from GCP and AWS:
 
@@ -227,11 +233,6 @@ The jumpbox also reaches every host it manages, on 22 (ssh) or 5986 (WinRM), plu
 3389 when the Guacamole portal needs an RDP tile (a Windows host, or a desktop mode
 Kali operator). Those rules sit on the managed host's own firewall entry, not the
 jumpbox's, so they are not in the table above.
-
-**WireGuard as a provisioning transport.** Separate from operator `access_mode`
-above, a jumpbox can also be set to reach the hosts *it* manages over a
-WireGuard tunnel instead of ssh (UDP 51820). The generated firewall does not
-open a rule for that port in either provider today.
 
 **The `none` teamserver.** A `none` teamserver stands up no service. It is a plain
 Debian box for a custom, operator-supplied C2 (OC2, or a C2 kept for the roadmap such
