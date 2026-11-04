@@ -9,17 +9,18 @@ do either for you (see [[Concepts]], the export is the boundary):
 2. **Your machine has the tools the deploy script needs.** Terraform, plus
    ssh, tar, and Python, none of which redStackPRO installs.
 
-This page covers AWS and GCP, the two providers tested end to end. Azure,
-Proxmox, and ESXi are on the roadmap, not yet supported; see [[Providers]]
-for their status. Quota planning (Elastic IPs, vCPUs, the GCP
-`CPUS_ALL_REGIONS` cap) is covered there too; this page is about identity
-permissions and local tooling, not capacity.
+This page covers GCP, AWS, and Azure, the three providers tested end to end.
+Proxmox and ESXi are on the roadmap, not yet supported; see [[Providers]] for
+their status. Quota planning for AWS and GCP (Elastic IPs, vCPUs, the GCP
+`CPUS_ALL_REGIONS` cap) is covered there too. Azure's sizes and quotas are
+covered on this page, because the Azure deploy checks them before it applies.
 
 ## What your machine needs
 
 | | |
 |---|---|
 | Always | `terraform`, `ssh`, `tar`, and Python 3.11 or newer |
+| Azure | The Azure CLI (`az`): for `az login`, and for `manage.sh` `status`, `start`, `stop`, and `teardown --force`. A deploy with a service principal runs without it |
 | Never (installs itself) | Ansible: the deploy installs it on the jumpbox over ssh, nothing to add on your machine |
 
 Of these, `ssh` and `tar` ship with Git for Windows and come stock on
@@ -42,10 +43,10 @@ runs.
 
 ## Cloud identity permissions
 
-Neither provider's Terraform module creates an IAM role or service account
-for the export's own use (the one exception is `auto_stop`, on AWS only, see
-below). The permissions your identity needs map directly to the resource
-types the modules create.
+No provider's Terraform module creates an IAM role, a service account, or (on
+Azure) a managed identity or role assignment for the export's own use (the one
+exception is `auto_stop`, on AWS only, see below). The permissions your
+identity needs map directly to the resource types the modules create.
 
 ### AWS
 
@@ -127,6 +128,154 @@ filtered to the Compute Engine API, before a large deploy. See [[Providers]]
 for the full GCP quota table (external IPs, project/billing setup) and the
 AWS equivalent (Elastic IPs, vCPUs, the Kali Marketplace subscription).
 
+### Azure
+
+Each range is one resource group, named by `resource_group` in
+`deploy.tfvars` (default `redstackpro-range`). The Azure modules create the
+group and everything else inside it:
+
+- `azurerm_resource_group`
+- `azurerm_virtual_network`, `azurerm_subnet`
+- `azurerm_network_security_group`, `azurerm_network_security_rule`, and
+  `azurerm_subnet_network_security_group_association`
+- `azurerm_nat_gateway`, its `azurerm_public_ip`, and the
+  `azurerm_nat_gateway_public_ip_association` and
+  `azurerm_subnet_nat_gateway_association` that wire it in (one NAT gateway
+  per virtual network that needs one)
+- `azurerm_public_ip` (a static address for the jumpbox, and for a redirector
+  on the attack side)
+- `azurerm_network_interface`, `azurerm_linux_virtual_machine`,
+  `azurerm_windows_virtual_machine`
+- `azurerm_virtual_machine_extension` (a Custom Script Extension on Windows
+  hosts, which turns on WinRM for provisioning and sets up a Windows operator)
+- `azurerm_virtual_network_peering` (when a topology peers two networks)
+- `azurerm_dev_test_global_vm_shutdown_schedule`, Azure's per-VM auto-stop
+  schedule, when a topology sets one. It is a Microsoft.DevTestLab resource,
+  not an identity one, so it needs no extra role, but that resource provider
+  has to be registered (see **Azure resource providers** below).
+
+**Simple path:** give the account or service principal you deploy as the
+`Contributor` role on the subscription. It covers every resource type above,
+and registering resource providers. Grant it at subscription scope: the
+export creates its own resource group, so a role scoped to an existing
+resource group cannot create it.
+
+### Azure resource providers
+
+A subscription creates a resource type only once its resource provider is
+registered. The export needs two groups, and the preflight (below) treats them
+differently:
+
+- **Registered for you.** Microsoft.Compute, Microsoft.Network,
+  Microsoft.Storage, and Microsoft.ManagedIdentity, plus the rest of the set
+  Terraform's azurerm provider registers itself when it starts
+  (Microsoft.Authorization, Microsoft.CostManagement,
+  Microsoft.MarketplaceOrdering, Microsoft.Resources). This works when your
+  identity may register providers, which `Contributor` can. The preflight
+  only warns if one of these is not registered.
+- **Yours to register.** Microsoft.DevTestLab, needed when the topology sets
+  `auto_stop` (every shipped blueprint does). azurerm does not register it,
+  and without it apply would fail after the VMs exist, so the preflight stops
+  the deploy before anything is created.
+
+To register them yourself, for example on an identity that may not:
+
+    az provider register --namespace Microsoft.Compute --wait
+    az provider register --namespace Microsoft.Network --wait
+    az provider register --namespace Microsoft.Storage --wait
+    az provider register --namespace Microsoft.ManagedIdentity --wait
+    az provider register --namespace Microsoft.DevTestLab --wait
+
+Check one:
+
+    az provider show --namespace Microsoft.DevTestLab --query registrationState -o tsv
+
+It prints `Registered` when it is done.
+
+### Azure sizes and quotas
+
+Azure subscriptions differ widely in what they may allocate, and this is the
+part of an Azure deploy most likely to stop you. Azure caps vCPUs per region
+twice: a total regional quota, and a quota per VM size family. It also caps
+public IPs per region. A subscription can be barred from a size, or a whole
+size family, in a region, which apply reports as `SkuNotAvailable`.
+
+What we have seen on real subscriptions: a new or trial subscription often
+has only 4 to 10 regional vCPUs and per-family quotas around 10, and some
+subscriptions are barred from whole size families. The full `redstack` needs
+16 vCPUs. At the default sizes the Azure-tested blueprints need:
+
+| Blueprint | Hosts | vCPUs | Public IPs |
+|---|---|---|---|
+| `minimalc2-cli` | 4 | 8 | 3 |
+| `redstack` | 8 | 16 | 3 |
+| `minilab` | 3 | 6 | 2 |
+| `goad-light` | 4 | 8 | 2 |
+| `goad-wazuh` | 6 | 14 | 2 |
+
+The public IPs are the jumpbox, the redirector on an offense range, and one
+per NAT gateway. See your current usage and limits:
+
+    az vm list-usage --location eastus2 -o table
+
+Raise a quota in the Azure portal under **Quotas > Compute** (vCPUs) or
+**Quotas > Networking** (public IPs), for the location you deploy into.
+
+**VM sizes per role.** Each host takes the size of its role, the node kind.
+The defaults are the AMD v5 family:
+
+| Role | Default size |
+|---|---|
+| `jumpbox`, `redirector`, `teamserver`, `collector`, `operator`, `dc`, `srv` | `Standard_D2as_v5` (2 vCPUs) |
+| `wks` | `Standard_B2as_v2` (2 vCPUs, burstable) |
+| `siem` | `Standard_D4as_v5` (4 vCPUs) |
+
+`deploy.tfvars` ships a commented `vm_sizes` map listing the roles in that
+topology with their defaults. To change some, uncomment the first and last
+lines and keep only the roles you change; a partial map overrides only the
+roles it names, and the rest keep their default:
+
+    vm_sizes = {
+      jumpbox = "Standard_D2s_v5"
+    }
+
+Check whether a size is offered and unrestricted for your subscription in a
+location:
+
+    az vm list-skus --location eastus2 --size Standard_D2as_v5 -o table
+
+### The Azure preflight
+
+You rarely need the two commands above, because the deploy checks for you.
+After `terraform init` and before `terraform apply`, `deploy.sh` runs
+`azure_preflight.py`, which ships in the export. It is read only and asks your
+subscription, for the location in `deploy.tfvars`:
+
+- whether each VM size is offered there and not restricted for you (a size
+  restricted only in some zones passes with a warning, since the export
+  places VMs with no zone)
+- whether the total regional vCPU quota has room
+- whether each size family's vCPU quota has room
+- whether the public IP quota has room
+- whether the resource providers above are registered
+
+It counts the VMs and public IPs this export's own Terraform state already
+holds, so a re-run does not count the range against itself twice. It asks as
+the identity apply will use: the service principal when `ARM_CLIENT_ID`,
+`ARM_CLIENT_SECRET`, and `ARM_TENANT_ID` are set, otherwise your `az login`.
+
+On a problem it stops before anything is created and says what to change: a
+`vm_sizes` block that fits your quota and the sizes your subscription may use,
+the quota to raise, or the `az provider register` command to run. If it cannot
+reach Azure (no network, no credentials, a 403) it warns and the deploy
+continues; apply then reports any limit itself. Skip it entirely with:
+
+    REDSTACKPRO_SKIP_PREFLIGHT=1 bash deploy.sh
+
+Run it on its own at any time, from the export root:
+
+    python azure_preflight.py .
+
 ## Authenticate: AWS CLI
 
 If you do not already have the AWS CLI, install it from the official
@@ -178,10 +327,63 @@ If you do not have a project yet, or need to enable billing on one, see
 [[Providers]] for the `gcloud projects create` / `gcloud billing projects
 link` commands.
 
-## Azure, Proxmox, ESXi
+## Authenticate: Azure CLI or a service principal
 
-Only AWS and GCP are tested end to end, and the permission guidance above
-covers only those two. Azure, Proxmox, and ESXi are on the roadmap, not yet
-supported; Proxmox and ESXi additionally cannot allocate a public address on
-their own. See [[Providers]] for current status before planning a deploy on
-any of the three.
+`deploy.sh` accepts either an `az login` session or a service principal in
+the environment. Use `az login` on your own machine; use a service principal
+for a shared or headless identity.
+
+If you do not already have it, install the Azure CLI from the official
+per-OS instructions:
+<https://learn.microsoft.com/cli/azure/install-azure-cli>
+
+**With `az login`:**
+
+    az login
+    az account set --subscription <subscription-id>
+    az account show --query id -o tsv
+
+The last command prints the subscription id. Put it in `deploy.tfvars` as
+`subscription_id`. Terraform's azurerm provider reads the `az login` session
+directly, so nothing further is needed for apply.
+
+**With a service principal:** create one with `Contributor` on the
+subscription:
+
+    az ad sp create-for-rbac --name redstackpro --role Contributor --scopes /subscriptions/<subscription-id>
+
+It prints an `appId`, a `password`, and a `tenant`. Export them, with the
+subscription id, before you run `deploy.sh` (bash or Git Bash):
+
+    export ARM_CLIENT_ID=<appId>
+    export ARM_CLIENT_SECRET=<password>
+    export ARM_TENANT_ID=<tenant>
+    export ARM_SUBSCRIPTION_ID=<subscription-id>
+
+PowerShell, before `.\deploy.ps1`:
+
+    $env:ARM_CLIENT_ID="<appId>"
+    $env:ARM_CLIENT_SECRET="<password>"
+    $env:ARM_TENANT_ID="<tenant>"
+    $env:ARM_SUBSCRIPTION_ID="<subscription-id>"
+
+When these are set, azurerm uses the service principal ahead of any
+`az login`, and so does the preflight. Set `subscription_id` in
+`deploy.tfvars` as well. Treat the secret like any credential: it never goes
+in the export, and `deploy.tfvars` has no field for it.
+
+**`manage.sh` needs `az` either way.** `status`, `start`, and `stop` run
+through the Azure CLI (`az vm show`, `az vm start`, `az vm deallocate`), so
+the CLI has to be installed and logged in (`az login`, or
+`az login --service-principal` with the same credentials). `teardown --force`
+deletes the whole resource group with `az group delete`; without `az` it says
+so and falls back to a plain `terraform destroy`. A plain `teardown` is
+`terraform destroy` and needs no `az`. See **Managing a range** in
+[[Deploying a Range]].
+
+## Proxmox, ESXi
+
+GCP, AWS, and Azure are tested end to end, and the permission guidance above
+covers those three. Proxmox and ESXi are on the roadmap, not yet supported,
+and cannot allocate a public address on their own. See [[Providers]] for
+current status before planning a deploy on either.
