@@ -5,7 +5,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/license-MIT-3B9EFF" alt="MIT license">
   <img src="https://img.shields.io/github/v/release/devZero-Security/redStackPRO?color=CF2127&label=version" alt="latest version">
-  <img src="https://img.shields.io/badge/providers-GCP%20%7C%20AWS-3B9EFF" alt="providers GCP and AWS">
+  <img src="https://img.shields.io/badge/providers-GCP%20%7C%20AWS%20%7C%20Azure-3B9EFF" alt="providers GCP, AWS, and Azure">
   <img src="https://img.shields.io/badge/status-prerelease%20beta-A97BFF" alt="status prerelease beta">
   <img src="https://img.shields.io/badge/exports-Terraform%20%2B%20Ansible-844FBA?logo=terraform&logoColor=white" alt="Terraform and Ansible">
 </p>
@@ -18,7 +18,7 @@
 
 > [!IMPORTANT]
 > **redStackPRO is in prerelease (beta).** Features are still moving before 1.0.
-> GCP and AWS are tested end to end; Azure, Proxmox, and ESXi are on the roadmap.
+> GCP, AWS, and Azure are tested end to end; Proxmox and ESXi are on the roadmap.
 > Expect rough edges, and pin to a released version if you need stability.
 >
 > **Hit a rough edge, or have feedback?** Open an issue at
@@ -58,9 +58,9 @@ with their solutions, because those are operator validation references.
 Prerelease, with more to come before 1.0. The pipeline works end to end: a
 topology compiles to Terraform and Ansible, and the export deploys.
 
-- **GCP and AWS** are supported and tested end to end, for both target ranges and
-  attack infrastructure.
-- **Azure, Proxmox, and ESXi** are on the roadmap, not yet supported.
+- **GCP, AWS, and Azure** are supported and tested end to end, for both target
+  ranges and attack infrastructure.
+- **Proxmox and ESXi** are on the roadmap, not yet supported.
 
 See [[Providers]] for the full matrix and the notes on each.
 

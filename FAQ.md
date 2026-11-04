@@ -2,8 +2,8 @@
 
 **Do I need anything installed first?**
 Yes, and these are separate from redStackPRO: Terraform, Python 3.11 or newer, the
-AWS CLI or the gcloud CLI (whichever cloud you target), and a cloud account with
-credentials and billing set up. (ssh and tar are needed too; they ship with macOS,
+AWS CLI, the gcloud CLI, or the Azure CLI (whichever cloud you target), and a cloud
+account with credentials and billing set up. (ssh and tar are needed too; they ship with macOS,
 Linux, and Git for Windows.) redStackPRO generates the files; it does not install
 any of these for you.
 See [[Getting Started]] and [[Deploying a Range]], and [[Cloud Prerequisites]] for
@@ -15,10 +15,18 @@ yourself, under your own credentials: Terraform runs on your machine, and
 `deploy.sh` installs and runs Ansible on your jumpbox. See [[Concepts]].
 
 **Which providers can I deploy to?**
-GCP and AWS, tested end to end for both target ranges and attack infrastructure. Azure,
-Proxmox, and ESXi are on the roadmap, not yet supported. Proxmox and ESXi cannot
+GCP, AWS, and Azure, tested end to end for both target ranges and attack
+infrastructure. Proxmox and ESXi are on the roadmap, not yet supported. They cannot
 allocate a public address on their own, so redirector reachability there depends on a
 network redStackPRO does not control. See [[Providers]].
+
+**My Azure deploy stopped before apply. Why?**
+Azure subscriptions differ in which VM sizes they may use and how many vCPUs and
+public IPs they get, and a new or trial subscription often has very little. The Azure
+deploy runs a read-only preflight before it creates anything, and when the topology
+will not fit it stops and prints what to change: a `vm_sizes` block for
+`deploy.tfvars`, the quota to raise, or the `az provider register` command to run. See
+[[Cloud Prerequisites]].
 
 **Can multiple operators share one deployment?**
 Yes, on an Offense (attack infrastructure) jumpbox. Name your `operators` (handle

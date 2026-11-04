@@ -6,14 +6,15 @@ These are separate from redStackPRO itself; redStackPRO only generates the files
 that need them.
 
 - [ ] **Terraform** installed, to apply the export.
-- [ ] **The AWS CLI** or **the gcloud CLI** installed, for whichever cloud you
-      target.
-- [ ] **A cloud account with credentials and billing set up**, GCP or AWS (see
-      [[Providers]] for GCP's project and API setup). You will authenticate to it
-      when you deploy; see [[Deploying a Range]].
+- [ ] **The AWS CLI**, **the gcloud CLI**, or **the Azure CLI** installed, for
+      whichever cloud you target.
+- [ ] **A cloud account with credentials and billing set up**, GCP, AWS, or Azure
+      (see [[Providers]] for GCP's project and API setup, and Azure's subscription
+      and resource providers). You will authenticate to it when you deploy; see
+      [[Deploying a Range]].
 
-For the permissions your cloud identity needs, the exact local tools, and AWS CLI
-and gcloud auth quick-starts, see [[Cloud Prerequisites]].
+For the permissions your cloud identity needs, the exact local tools, and AWS CLI,
+gcloud, and Azure CLI auth quick-starts, see [[Cloud Prerequisites]].
 
 The canvas itself only needs Docker, or Python and Node, below.
 
@@ -73,7 +74,7 @@ dev server at it:
 ## Your first topology
 
 1. Open the canvas and click **Load blueprint** to open a shipped starting point (for example goad-light).
-2. Choose your cloud in the toolbar provider selector (GCP or AWS).
+2. Choose your cloud in the toolbar provider selector (GCP, AWS, or Azure).
 3. Edit it if you want. A shipped lab opens read-only so the baseline is safe. See
    [[Library and Blueprints]] for what loading, saving, and publishing each do.
 4. Open the Export tab. The canvas compiles as you go, validating first and listing any findings.

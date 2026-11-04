@@ -13,7 +13,10 @@ is not in the loop once you press Download.
 ## Check AWS quotas first (per region)
 
 AWS only. On GCP, confirm a billing-enabled project and your `CPUS_ALL_REGIONS`
-quota first (see [[Providers]]), then continue at **Make an SSH key**.
+quota first (see [[Providers]]), then continue at **Make an SSH key**. On Azure,
+the deploy checks VM sizes, vCPU and public IP quota, and resource providers itself
+before it applies, so register Microsoft.DevTestLab if you have not (see
+[[Cloud Prerequisites]]) and continue at **Make an SSH key**.
 
 On AWS, scope your quotas for the target region before the first apply. A compile does
 not check them, and a shortfall surfaces mid-apply, after instances are up, leaving
@@ -25,8 +28,8 @@ re-checking.
   Request an increase in advance.
 - vCPUs: a large AD range (for example full GOAD plus a SIEM) can exceed the default
   running On-Demand vCPU limit. Raise it before large deploys.
-- Kali: a Kali operator needs a one-time Marketplace subscription on the account, per
-  region. redStackPRO touches no account, so you subscribe once per region.
+- Kali: a Kali operator needs a one-time Marketplace subscription on the account. It
+  covers every region. redStackPRO touches no account, so you subscribe once yourself.
 - Concurrent ranges: give each a distinct prefix so its host names stay
   distinguishable. Account-global names (the key pair and the auto-stop IAM role)
   carry an automatic per-deployment suffix, so ranges in one account never collide,
@@ -72,12 +75,18 @@ Windows PowerShell (the quoting differs):
   > deliberately vulnerable range, so narrow it to your own `/32` (or your team's
   > known ranges) before you apply. Leaving it open is the single easiest way to
   > hand your range to someone else.
-- `region` (AWS) or `project` and `region` (GCP), plus any topology-specific inputs the
-  briefing names. A region is the cloud's data center location (for example
-  `us-east-1` on AWS, `us-east4` on GCP); pick one close to you or your target. A
-  GCP project is the billing and resource container every GCP resource lives in;
-  if you do not have one yet, see [[Providers]] for how to create one and enable
-  billing.
+- `region` (AWS), `project` and `region` (GCP), or `subscription_id` and
+  `location` (Azure), plus any topology-specific inputs the briefing names. A region
+  (Azure calls it a location) is the cloud's data center location (for example
+  `us-east-1` on AWS, `us-east4` on GCP, `eastus2` on Azure); pick one close to you
+  or your target. A GCP project is the billing and resource container every GCP
+  resource lives in; if you do not have one yet, see [[Providers]] for how to create
+  one and enable billing.
+- Azure only: `resource_group`, the resource group the range is created in and
+  that holds all of it (default `redstackpro-range`), and optionally `vm_sizes`,
+  the VM size per role. `deploy.tfvars` lists this topology's roles with their
+  default sizes, commented out; uncomment it and keep only the roles you change.
+  See [[Cloud Prerequisites]].
 
 You edit `deploy.tfvars` only. `deploy.sh` copies it into
 `terraform/terraform.tfvars` at apply time (and aborts if `deploy.tfvars` is
@@ -85,8 +94,10 @@ missing), so `terraform/terraform.tfvars` is managed for you: do not edit it by
 hand.
 
 Authenticate to your cloud first: `aws configure`, then `aws sts get-caller-identity`,
-or `gcloud auth login` then `gcloud auth application-default login`. For the full auth steps and the
-permissions your identity needs, see [[Cloud Prerequisites]].
+or `gcloud auth login` then `gcloud auth application-default login`, or `az login`
+(or a service principal in `ARM_CLIENT_ID`, `ARM_CLIENT_SECRET`, `ARM_TENANT_ID`, and
+`ARM_SUBSCRIPTION_ID`). For the full auth steps and the permissions your identity
+needs, see [[Cloud Prerequisites]].
 
 ## Operator access: portal or VPN (attack infrastructure only)
 
@@ -146,7 +157,7 @@ public portal.
 ## Terraform state
 
 The generated `terraform/versions.tf` declares only `required_version` and
-`required_providers`, no `backend` block, on both GCP and AWS. That means Terraform
+`required_providers`, no `backend` block, on GCP, AWS, and Azure. That means Terraform
 keeps local state: a `terraform.tfstate` file inside the export's own `terraform/`
 folder, on your machine. There is no remote backend and no state locking, so this is
 a single operator workflow. Do not run `terraform apply` against the same export from
@@ -177,6 +188,12 @@ SSH key and cloud login are not. `deploy.ps1` finds Git Bash and calls it correc
 managed hosts sit on a private subnet nothing else can reach, so provisioning runs from
 inside the range rather than from your laptop. Your cloud credentials stay on your
 machine throughout.
+
+On Azure, `deploy.sh` runs `azure_preflight.py` after `terraform init` and before
+`terraform apply`. If a VM size is not available to your subscription, a vCPU or
+public IP quota is short, or a resource provider is not registered, it stops before
+anything is created and prints what to change. See **The Azure preflight** in
+[[Cloud Prerequisites]].
 
 `OFFENSE-BRIEFING.md` (attack infrastructure) or `DEFENSE-BRIEFING.md` (a range) in
 the export lists the credentials and what is planted where.
@@ -264,15 +281,20 @@ Windows PowerShell:
 
 - `status`: reports the current state of the range's instances.
 - `stop` and `start`: the cost lever between runs. `stop` halts the instances so
-  they stop billing for compute (GCP and AWS both support this live), and `start`
-  brings them back without a redeploy.
+  they stop billing for compute (GCP, AWS, and Azure all support this live), and
+  `start` brings them back without a redeploy. On Azure, `stop` deallocates the
+  VMs, which is what halts compute billing there, and the jumpbox keeps its public
+  IP. On Azure, `status`, `start`, and `stop` run through the Azure CLI, so `az`
+  has to be installed and logged in.
 - `teardown`: destroys the range. Confirm the plan it shows before approving it.
 - `teardown --force`: recovery for an interrupted deploy. If you stop `deploy.sh`
   partway (Ctrl-C, a closed terminal), the cloud can hold instances Terraform
   created but never recorded in its state. A plain `teardown` cannot see those and
   may fail trying to destroy a network they still sit in. `--force` deletes this
   deployment's instances in the cloud first, then destroys the rest, so nothing is
-  left billing. After a clean teardown, re-running `deploy.sh` starts fresh.
+  left billing. On Azure, `--force` deletes the range's whole resource group with
+  `az group delete` (it needs the Azure CLI), then runs the destroy. After a clean
+  teardown, re-running `deploy.sh` starts fresh.
 
 If you deployed redStack (attack infrastructure) and a range as separate exports,
 each has its own `terraform/` state in its own folder and needs its own teardown:
@@ -290,10 +312,12 @@ from inside its folder. Teardown is likewise per folder.
 Give each range a distinct **prefix** (the field next to the topology name on the
 canvas) so its host names stay clear across your folders. The few account-global
 cloud names carry an automatic per-deployment suffix, so concurrent ranges in one
-account or project never collide, whether in one region or several.
+account or project never collide, whether in one region or several. On Azure, also
+give each range its own `resource_group` in `deploy.tfvars`: the resource group is
+the range, and two exports pointed at the same one share it.
 
 ## Providers
 
-GCP and AWS are tested end to end. Azure, Proxmox, and ESXi are on the roadmap,
+GCP, AWS, and Azure are tested end to end. Proxmox and ESXi are on the roadmap,
 not yet supported. See [[Providers]] for the full matrix and the setup notes for
 each.

@@ -11,20 +11,64 @@ from forking into many.
 |----------|---------------|-----------------------|
 | GCP      | Tested | Tested |
 | AWS      | Tested | Tested |
-| Azure    | Roadmap | Roadmap |
+| Azure    | Tested | Tested |
 | Proxmox  | Roadmap | Roadmap |
 | ESXi     | Roadmap | Roadmap |
 
-GCP and AWS are tested end to end for both target ranges and attack infrastructure.
-Azure, Proxmox, and ESXi are on the roadmap, not yet supported.
+GCP, AWS, and Azure are tested end to end for both target ranges and attack
+infrastructure. Proxmox and ESXi are on the roadmap, not yet supported.
+
+## Azure
+
+What has been deployed and validated on Azure:
+
+- **Attack infrastructure:** `minimalc2-cli`, and the full 8-VM `redstack`
+  (Mythic, Sliver, and Adaptix teamservers, a collector, a Windows operator,
+  and a Kali operator). Both passed `verify.py doors` and `verify.py stack`,
+  with a Let's Encrypt certificate on the redirector.
+- **Target ranges:** `minilab` (domain controller promotion over WinRM),
+  `goad-light`, and `goad-wazuh` (child domain promotion, the parent and child
+  trust, MSSQL, and the Wazuh manager and agents).
+- **Full GOAD and dracarys:** TODO-AZURE-GOAD-RESULT
+
+Notes that differ from GCP and AWS:
+
+- **One resource group per range.** `resource_group` in `deploy.tfvars` names
+  it (default `redstackpro-range`), and the default location is `eastus2`.
+  Give each concurrent range its own resource group.
+- **Sizes and quotas are checked before apply.** Subscriptions differ in which
+  VM sizes they may use and how many vCPUs each family gets, so `deploy.sh`
+  runs a read-only preflight and stops before anything is created when the
+  topology will not fit. See **Azure sizes and quotas** and **The Azure
+  preflight** in [[Cloud Prerequisites]].
+- **Kali.** The Kali operator starts from a Debian 13 image and the operator
+  role converts it to Kali, so there is no Marketplace plan to accept, unlike
+  AWS.
+- **.NET on Windows Server 2019.** Azure's Windows Server 2019 image ships
+  .NET Framework 4.7.2. Where chocolatey needs 4.8 (MSSQL, the KeePass vault),
+  the roles install it.
+- **Auto-stop** is a Microsoft.DevTestLab per-VM shutdown schedule, which
+  needs that resource provider registered. It takes a Windows timezone id, not
+  an IANA name: the compiler translates common IANA zones (for example
+  `America/New_York` to `Eastern Standard Time`) and refuses one it has no
+  mapping for. Use `UTC`, a mapped zone, or a Windows id such as
+  `"GMT Standard Time"`.
+- **Stop deallocates.** `manage.sh stop` deallocates the VMs, which halts
+  compute billing, and the jumpbox keeps its public IP. `manage.sh` `status`,
+  `start`, `stop`, and `teardown --force` need the Azure CLI installed and
+  logged in; `teardown --force` deletes the whole resource group.
+- **Name resolution.** redStackPRO declares no managed private DNS for Azure,
+  so do not rely on range hosts resolving by name the way they can on GCP or
+  AWS. Use static hosts entries, as on-prem; the solution guides set them up
+  either way.
+- **No poisoning techniques.** Like GCP and AWS, Azure's software-defined
+  network drops L2 broadcast and multicast, so `llmnr_poisoning`,
+  `nbtns_poisoning`, `responder`, `ntlm_relay`, and `ldap_signing_off` are
+  offered only on Proxmox and ESXi, where the range sits on a real bridge or
+  vSwitch.
 
 ## On the roadmap
 
-- **Azure** can stand up hosts and give them public addresses today, but two
-  things are not built yet: private DNS (hosts do not resolve each other by name
-  the way a GCP or AWS range does; treat name resolution the same way you would
-  on-prem, static hosts entries, until this lands) and peering (a topology that
-  depends on peering will not compile the same way it does on GCP or AWS).
 - **Proxmox** and **ESXi** cannot allocate a public address on their own, so
   redirector reachability there depends on a network redStackPRO does not
   control.
@@ -67,9 +111,9 @@ can exceed the default. Check the quota and raise it before large deploys.
 ### Kali Marketplace subscription
 
 If a topology includes a Kali operator, the Kali AMI needs a one-time Marketplace
-subscription on the account, and it is per region. redStackPRO generates code and
-never performs account actions, so you subscribe once per region you deploy Kali
-into.
+subscription on the account. A subscription covers the whole account, every
+region. redStackPRO generates code and never performs account actions, so you
+subscribe once yourself.
 
 ### Key pair name
 
@@ -126,6 +170,32 @@ region.
 requested through the console UI, not a single scriptable command. Confirm the
 current process in the console before planning around a CLI-only flow.
 
+## Azure quotas and setup
+
+An Azure deploy needs a subscription, the resource providers the export uses,
+and enough quota. Unlike AWS and GCP, the deploy checks the quota itself
+before it applies. In short:
+
+- **Subscription.** `subscription_id` in `deploy.tfvars`. Find it with
+  `az account show --query id -o tsv`.
+- **Resource providers.** Microsoft.DevTestLab has to be registered for the
+  auto-stop schedule (every shipped blueprint sets one). The core set
+  (Microsoft.Compute, Microsoft.Network, Microsoft.Storage,
+  Microsoft.ManagedIdentity, and the rest) is registered by Terraform at apply
+  when your identity may register providers.
+- **vCPUs.** Azure caps vCPUs per region in total and per size family. A new
+  or trial subscription often has only 4 to 10 regional vCPUs and family
+  quotas around 10; the full `redstack` needs 16.
+- **Size restrictions.** Some subscriptions are barred from a size or a whole
+  size family in a region (`SkuNotAvailable`). Override the size per role with
+  `vm_sizes` in `deploy.tfvars`.
+- **Public IPs.** The tested blueprints take 2 (defense) or 3 (offense): the
+  jumpbox, the NAT gateway, and on offense the redirector. Each further
+  redirector or NAT gateway adds one.
+
+The commands, the default size per role, and what the preflight checks are in
+[[Cloud Prerequisites]].
+
 ## Exposure
 
 Exposure is a ceiling, not a default. A segment declares how exposed its hosts may be,
@@ -138,7 +208,7 @@ See [[Validation]].
 
 Every ingress rule the compiler writes exists because an edge in the topology called
 for it, or because of `operator_source_ranges`. Nothing is open by default. Egress is
-a separate question: both providers leave the security group or firewall open at
+a separate question: the cloud providers leave the security group or firewall open at
 egress, and what actually leaves is decided by a segment's `egress` field and its NAT
 or internet gateway routing, not by a port rule.
 
