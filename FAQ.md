@@ -1,7 +1,7 @@
 # FAQ
 
 **Do I need anything installed first?**
-Yes, and these are separate from redStackPRO: Terraform, Python 3.11 or newer, the
+Yes, and these are separate from redStackPRO: Terraform, Python 3.8 or newer, the
 AWS CLI, the gcloud CLI, or the Azure CLI (whichever cloud you target), and a cloud
 account with credentials and billing set up. (ssh and tar are needed too; they ship with macOS,
 Linux, and Git for Windows.) redStackPRO generates the files; it does not install

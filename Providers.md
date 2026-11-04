@@ -40,8 +40,9 @@ What has been deployed and validated on Azure:
 Notes that differ from GCP and AWS:
 
 - **One resource group per range.** `resource_group` in `deploy.tfvars` names
-  it (default `redstackpro-range`), and the default location is `eastus2`.
-  Give each concurrent range its own resource group.
+  it (default `{prefix}-{topology name}-rg`), and the default location is
+  `eastus2`. The preflight stops the deploy if that group already exists and
+  this range's Terraform state does not own it.
 - **Sizes and quotas are checked before apply.** Subscriptions differ in which
   VM sizes they may use and how many vCPUs each family gets, so `deploy.sh`
   runs a read-only preflight and stops before anything is created when the

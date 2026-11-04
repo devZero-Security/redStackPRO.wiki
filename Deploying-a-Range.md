@@ -83,7 +83,9 @@ Windows PowerShell (the quoting differs):
   resource lives in; if you do not have one yet, see [[Providers]] for how to create
   one and enable billing.
 - Azure only: `resource_group`, the resource group the range is created in and
-  that holds all of it (default `redstackpro-range`), and optionally `vm_sizes`,
+  that holds all of it (default `{prefix}-{topology name}-rg`). The deploy creates
+  it and teardown deletes it, so it must not already exist; the preflight stops
+  if it does. Optionally `vm_sizes`,
   the VM size per role. `deploy.tfvars` lists this topology's roles with their
   default sizes, commented out; uncomment it and keep only the roles you change.
   See [[Cloud Prerequisites]].
@@ -312,9 +314,10 @@ from inside its folder. Teardown is likewise per folder.
 Give each range a distinct **prefix** (the field next to the topology name on the
 canvas) so its host names stay clear across your folders. The few account-global
 cloud names carry an automatic per-deployment suffix, so concurrent ranges in one
-account or project never collide, whether in one region or several. On Azure, also
-give each range its own `resource_group` in `deploy.tfvars`: the resource group is
-the range, and two exports pointed at the same one share it.
+account or project never collide, whether in one region or several. On Azure the
+resource group is the range. Its default name comes from the prefix and the
+topology name, so two ranges with different names get different groups, and the
+preflight stops an export whose group already exists outside its own state.
 
 ## Providers
 
