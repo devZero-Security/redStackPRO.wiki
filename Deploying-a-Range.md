@@ -37,6 +37,15 @@ re-checking.
 
 See [[Providers]] for the quota table and the increase commands.
 
+## Extract the export
+
+Extract the download to its own folder, for example `C:\redstackpro\my-range` on
+Windows or `~/redstackpro/my-range` on macOS and Linux, and open PowerShell or a
+terminal in it. Every step on this page runs from that folder: `keys/` below is
+relative to it, and `manage.sh` runs from it after the deploy, so keep it. On
+Windows the path must not contain an apostrophe, because `deploy.ps1` cannot run
+from one.
+
 ## Make an SSH key
 
 An SSH key pair is two matching files: a private half you keep and a public half
@@ -64,17 +73,19 @@ Windows PowerShell (the quoting differs):
 (or `name = ["value"]` for a list). It lives at the export root, next to
 `deploy.sh`. Open `export/deploy.tfvars` and set:
 
-- `ssh_public_key`: the single line from `keys/id_ed25519.pub`.
+- `ssh_public_key`: leave it empty and `deploy.sh` fills it from the key in
+  `keys/`, or paste the single line from `keys/id_ed25519.pub`.
 - `operator_source_ranges`: the addresses you connect from, each as a `/32`. A CIDR
   like `203.0.113.7/32` means exactly that one address; find yours with
-  `curl ifconfig.me` or by searching "what is my ip".
+  `curl https://checkip.amazonaws.com` or by searching "what is my ip".
 
   > [!CAUTION]
-  > The shipped default is `["0.0.0.0/0"]`, meaning anyone on the internet. This
-  > variable gates management access (SSH, RDP, the Guacamole portal) next to a
-  > deliberately vulnerable range, so narrow it to your own `/32` (or your team's
-  > known ranges) before you apply. Leaving it open is the single easiest way to
-  > hand your range to someone else.
+  > This variable gates management access (SSH, RDP, the Guacamole portal) next to
+  > a deliberately vulnerable range. The export ships it commented out, and
+  > `deploy.sh` stops until you set it, suggesting your current public IP when it
+  > can look it up. A literal `0.0.0.0/0`, meaning anyone on the internet, is
+  > refused too, and the refusal names the override if you really mean it. Set it
+  > to your own `/32` (or your team's known ranges).
 - `region` (AWS), `project` and `region` (GCP), or `subscription_id` and
   `location` (Azure), plus any topology-specific inputs the briefing names. A region
   (Azure calls it a location) is the cloud's data center location (for example
@@ -90,6 +101,10 @@ Windows PowerShell (the quoting differs):
   default sizes, commented out; uncomment it and keep only the roles you change.
   See [[Cloud Prerequisites]].
 
+`deploy.tfvars` explains each value and where to find it, in a comment above it.
+`deploy.sh` stops early, before anything is created, on an empty GCP `project`, an
+empty Azure `subscription_id`, or a zone outside its region.
+
 You edit `deploy.tfvars` only. `deploy.sh` copies it into
 `terraform/terraform.tfvars` at apply time (and aborts if `deploy.tfvars` is
 missing), so `terraform/terraform.tfvars` is managed for you: do not edit it by
@@ -98,8 +113,9 @@ hand.
 Authenticate to your cloud first: `aws configure`, then `aws sts get-caller-identity`,
 or `gcloud auth login` then `gcloud auth application-default login`, or `az login`
 (or a service principal in `ARM_CLIENT_ID`, `ARM_CLIENT_SECRET`, `ARM_TENANT_ID`, and
-`ARM_SUBSCRIPTION_ID`). For the full auth steps and the permissions your identity
-needs, see [[Cloud Prerequisites]].
+`ARM_SUBSCRIPTION_ID`). That needs your cloud's CLI installed; on Windows, `winget`
+installs it. For the install commands, the full auth steps, and the permissions your
+identity needs, see [[Cloud Prerequisites]].
 
 ## Operator access: portal or VPN (attack infrastructure only)
 
@@ -200,6 +216,97 @@ anything is created and prints what to change. See **The Azure preflight** in
 `OFFENSE-BRIEFING.md` (attack infrastructure) or `DEFENSE-BRIEFING.md` (a range) in
 the export lists the credentials and what is planted where.
 
+### What the deploy prints
+
+The run opens on the redStackPRO wordmark and a title box naming the range, the
+provider and region, and the path of this run's log. Then it prints numbered phases,
+`[1/7] Terraform apply` to `[7/7] Launch provisioning on the jumpbox` on GCP and AWS,
+or eight on Azure with `[1/8] Preflight: VM sizes, quota, providers` first. Each
+phase line carries the time it started, and each phase ends on an indented `ok` line
+with a short result.
+
+Terraform's output is condensed on screen: the plan line, one line per finished
+resource with its time, name, and kind (`+` created, `~` changed, `-` destroyed),
+an error block in full, and a warning's title. A 47-resource Azure apply prints
+48 lines instead of about 1300. Everything Terraform printed is still in the
+deploy log (see **Deploy logs, for troubleshooting** below).
+
+    [2/8] Terraform apply .............................. 14:02
+          plan  47 to add, 0 to change, 0 to destroy
+          ...
+          +  1m55s  smk-wks01/redstackpro-winrm (virtual machine extension)
+          ...
+          ok  47 resources in 12m04s
+
+A run that gets through ends on a `DONE` box:
+
+    ==============================================================
+     DONE  Infrastructure is up. Provisioning is running.
+    --------------------------------------------------------------
+     Portal    https://<jumpbox>/guacamole
+
+     Logins, run:
+       terraform -chdir=terraform output guacamole
+
+     Watch provisioning, run (Ctrl-C stops watching, not the build):
+       ssh -i keys/id_ed25519 blueop@<jumpbox> "tail -f ~/provision/run.log"
+
+     Finished  when run.log shows RUN EXITED ok=1 (45-75 min)
+     Log       logs/deploy-<UTC>.log
+    ==============================================================
+
+The example is a defense range. On attack infrastructure the account is `redop`
+and the expected time is 60 to 75 minutes. Every command
+the deploy prints, in the box and in the reasons it stops, sits alone on its own
+line under a label ending `run:`, so a copied line is the whole command. Run from
+`deploy.ps1`, the box writes Windows paths (`keys\id_ed25519`) and the commands in
+PowerShell form, and the ssh line pastes into PowerShell as is. If a redirector's
+DNS record does not point at it yet, the box adds a `DNS` line naming the A record
+to set.
+
+A run that stops ends on a `FAILED` box instead:
+
+    ==============================================================
+     FAILED  [2/8] Terraform apply
+    --------------------------------------------------------------
+     Reason    <why it stopped>
+     Exit      <exit code>
+     Log       logs/deploy-<UTC>.log (secrets scrubbed)
+     Report    attach the log to a new issue:
+               https://github.com/devZero-Security/redStackPRO/issues/new/choose
+    ==============================================================
+
+It names the phase, the reason, the exit code, and the log, with the link to open
+an issue.
+
+On a terminal the output is in colour: red rules and wordmark, bold phase lines,
+green `ok` and `DONE`, red `FAILED` and failure reasons, yellow notes and warnings,
+cyan commands. Output to a file or a pipe gets none, and the deploy log is always
+plain text. Set `NO_COLOR` to turn it off.
+
+macOS, Linux, or Git Bash:
+
+    NO_COLOR=1 bash deploy.sh
+
+Windows PowerShell:
+
+    $env:NO_COLOR = '1'; .\deploy.ps1
+
+### Following provisioning on the jumpbox
+
+Provisioning runs on the jumpbox in a detached `screen` session and keeps going if
+you disconnect, so the deploy ends while it is still running. Watch it with the ssh
+line from the `DONE` box. Ctrl-C stops the watching, not the build.
+
+`~/provision/run.log` is the condensed view. It gives each stage a heading
+(`Jumpbox pass 1 of 3`, `Waiting for authenticated WinRM`, then
+`site.yml attempt 1 of 8` on a defense range; `site.yml attempt 1 of 8` on attack
+infrastructure), leaves out hosts a task skipped, marks a failed task with `!!`, and
+ends on a `RUN EXITED` line followed by the last PLAY RECAP line for every host.
+`RUN EXITED ok=1` means provisioning is done; `ok=0` means the last attempt failed,
+and the lines marked `!!` name the failed tasks. Every line Ansible printed, skips
+included, is in `~/provision/run-full.log` beside it.
+
 ## Verify the deployment
 
 The export ships `verify.py` next to `deploy.sh`. It checks a live range against the
@@ -224,14 +331,21 @@ from the box itself, and `OFFENSE-BRIEFING.md` carries the C2 payload recipe (se
 ## Deploy logs, for troubleshooting
 
 Every run of `deploy.sh` (and `deploy.ps1`, which just calls it) writes one
-timestamped log to `logs/deploy-<UTC-timestamp>.log` in the export, capturing
-both the Terraform apply and the jumpbox-staged provisioning run. It opens
-with a header (redStackPRO version, provider, Terraform version, your
-system), and is scrubbed of secrets, private keys, and any `password`,
-`secret`, or `token` assignment, before it is written, so it is safe to
-attach to a public issue.
+timestamped log to `logs/deploy-<UTC-timestamp>.log` in the export. It holds every
+phase and everything Terraform printed, in full, including what the screen
+condenses. It opens with a header (redStackPRO version, provider, Terraform
+version, your system) that goes to the log only, carries no colour codes, and ends
+on a `result: ok` or `result: FAILED (exit N) in phase ...` line, so a log attached
+to an issue records how the run ended. When the run ends it is scrubbed of
+secrets, private keys, and any `password`, `secret`, or `token` assignment, so it
+is safe to attach to a public issue.
 
-If a run fails, `deploy.sh` prints the log's path and a link to open an
+Ansible runs on the jumpbox, detached, and keeps going after the deploy ends, so
+its output is not in this log: it is in `~/provision/run.log` and
+`~/provision/run-full.log` on the jumpbox (see **Following provisioning on the
+jumpbox** above).
+
+If a run fails, the `FAILED` box prints the log's path and a link to open an
 issue. The repo ships GitHub issue templates (Deploy failure, Bug report)
 that ask for it: if a deploy fails, or a range comes up wrong, attach the
 newest `logs/deploy-*.log` to the issue.
@@ -281,22 +395,90 @@ Windows PowerShell:
     .\manage.ps1 start
     .\manage.ps1 teardown
 
-- `status`: reports the current state of the range's instances.
+Run it with no command (or `help`, `-h`, `--help`) for a help screen written for
+this export: the range name, provider, region, and resource group, GCP project, or
+AWS profile (read from `deploy.tfvars`), each command and what it does on this
+provider (what still bills after `stop`, what `teardown --force` deletes first),
+the auto-stop schedule, and the CLI and login it needs. An unknown command or
+option prints the same screen and exits 1.
+
+macOS, Linux, or Git Bash:
+
+    bash manage.sh
+
+Windows PowerShell:
+
+    .\manage.ps1
+
+`status`, `start`, and `stop` run through your cloud's CLI (`gcloud`, `aws`, or
+`az`), which has to be installed and logged in; each checks for it first, and exits
+nonzero when the call fails on any instance. Each opens on the same title box as
+the help screen. They act on this range's own instances only, never the whole
+account or project, and on AWS they use the region from `deploy.tfvars`.
+
+- `status`: one table for the range, each instance's state and public address,
+  with the portal address in the box above it.
 - `stop` and `start`: the cost lever between runs. `stop` halts the instances so
   they stop billing for compute (GCP, AWS, and Azure all support this live), and
-  `start` brings them back without a redeploy. On Azure, `stop` deallocates the
-  VMs, which is what halts compute billing there, and the jumpbox keeps its public
-  IP. On Azure, `status`, `start`, and `stop` run through the Azure CLI, so `az`
-  has to be installed and logged in.
-- `teardown`: destroys the range. Confirm the plan it shows before approving it.
-- `teardown --force`: recovery for an interrupted deploy. If you stop `deploy.sh`
-  partway (Ctrl-C, a closed terminal), the cloud can hold instances Terraform
-  created but never recorded in its state. A plain `teardown` cannot see those and
-  may fail trying to destroy a network they still sit in. `--force` deletes this
-  deployment's instances in the cloud first, then destroys the rest, so nothing is
-  left billing. On Azure, `--force` deletes the range's whole resource group with
-  `az group delete` (it needs the Azure CLI), then runs the destroy. After a clean
-  teardown, re-running `deploy.sh` starts fresh.
+  `start` brings them back without a redeploy; provisioning is not re-run. Disks
+  and reserved public addresses still bill while stopped, and on AWS and Azure so
+  does the NAT gateway; the help screen lists them for this export. On Azure, `stop`
+  deallocates the VMs, which is what halts compute billing there, and the jumpbox
+  keeps its public IP.
+- `teardown`: deletes the whole range with `terraform destroy`. It cannot be
+  undone, so it asks first (see below).
+- `teardown --force`: recovery for an interrupted deploy (see below).
+
+Proxmox and ESXi exports, which are on the roadmap, offer `teardown` only.
+
+### Teardown
+
+`teardown` first shows a `TEARDOWN` box with what it is about to delete (the range,
+provider, region, and resource group, project, or profile), then asks you to type
+the range name, or `yes`. Any other answer deletes nothing. `--yes` skips the
+question, in either order with `--force`. `manage.ps1` asks with Read-Host.
+`manage.sh` asks only on a terminal: without one and without `--yes` it stops and
+deletes nothing, so a script cannot hang on the question.
+
+macOS, Linux, or Git Bash, without the question:
+
+    bash manage.sh teardown --yes
+
+Windows PowerShell, without the question:
+
+    .\manage.ps1 teardown --yes
+
+The destroy prints like a deploy phase, with Terraform's output condensed the same
+way (one line per deleted resource), and ends on `ok` with the count destroyed and
+a `DONE` box, or on a `FAILED` box. Everything Terraform printed goes to
+`logs/teardown-<UTC-timestamp>.log`, which the closing box names, and that log
+ends on a `result: ok` or `result: FAILED (exit N)` line.
+
+`teardown --force` is recovery for an interrupted deploy. If you stop `deploy.sh`
+partway (Ctrl-C, a closed terminal), the cloud can hold instances Terraform created
+but never recorded in its state. A plain `teardown` cannot see those and may fail
+trying to destroy a network they still sit in; its `FAILED` box then gives the
+`--force` command. `--force` clears the cloud side first, then runs the destroy, so
+nothing is left billing:
+
+- GCP and AWS: it deletes (GCP) or terminates (AWS) this range's instances only.
+  Every instance carries a `redstackpro_deploy` label (GCP) or tag (AWS), a random
+  id Terraform keeps in this deployment's state. The sweep takes the instances in
+  that state plus any carrying its id, which still finds one an interrupted apply
+  created but never recorded. Other ranges in the same project or region are not
+  touched, and with no state it deletes no instance. It needs `gcloud` or `aws`.
+- Azure: it deletes the range's whole resource group with `az group delete`, then
+  runs the destroy. Without `az` it says so and runs the plain destroy.
+
+macOS, Linux, or Git Bash:
+
+    bash manage.sh teardown --force
+
+Windows PowerShell:
+
+    .\manage.ps1 teardown --force
+
+After a clean teardown, re-running `deploy.sh` starts fresh.
 
 If you deployed redStack (attack infrastructure) and a range as separate exports,
 each has its own `terraform/` state in its own folder and needs its own teardown:

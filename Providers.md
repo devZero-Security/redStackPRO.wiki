@@ -73,6 +73,41 @@ Notes that differ from GCP and AWS:
   `nbtns_poisoning`, `responder`, `ntlm_relay`, and `ldap_signing_off` are
   offered only on Proxmox and ESXi, where the range sits on a real bridge or
   vSwitch.
+- **Windows client licensing.** Windows 10 and 11 hosts boot Microsoft's client
+  images, which Microsoft licenses on Azure only for customers with a
+  qualifying license. redStackPRO does not set `license_type`, so eligibility is
+  yours to confirm. See **Windows client licensing on Azure** in
+  [[Cloud Prerequisites]].
+
+## Windows workstations
+
+A new workstation (`wks`) defaults to Windows 11: the canvas seeds `windows_11`,
+and a workstation with no `os` compiles to it. A domain controller or server with
+no `os` is Windows Server 2022. The shipped blueprints' former Windows 10
+workstations are now Windows 11.
+
+What a Windows 10 or 11 host boots depends on the provider:
+
+| Provider | Windows 11 | Windows 10 |
+|---|---|---|
+| Azure | the `windows-11` Marketplace image, release `win11-26h2-pro` | the `Windows-10` Marketplace image, release `win10-22h2-pro-g2` |
+| GCP, AWS | Windows Server 2022 | Windows Server 2022 |
+
+GCP and AWS publish no Windows client image, so a Windows 10 or 11 host there
+boots Windows Server 2022, and the validator notes it with `CAP005` (info). Windows
+10 is past end of support: Microsoft ended it on 2025-10-14. The Inspector lists it
+as "Windows 10 (past end of support)", and a host set to `windows_10` on Azure,
+Proxmox, or ESXi gets the info note `CAP006`. Neither note blocks an export, and
+`windows_10` stays available for labs that need it.
+
+On a client edition of Windows (Azure, and Proxmox or ESXi with a client image),
+a user's scheduled tasks start only after someone has signed in at the console
+since boot. So a host whose user activity bots run as a user (the logon bot, the
+scheduled task, the stored credential, the poisoning bots) signs that user in at
+the console at every boot, with the password kept as an LSA secret rather than in
+the Winlogon registry key. The host reboots once when this is first set, and
+`DEFENSE-BRIEFING.md` lists the sign-in for that host. Server editions, and GCP
+and AWS workstations, which boot Windows Server 2022, are unchanged.
 
 ## On the roadmap
 

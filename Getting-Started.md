@@ -7,7 +7,8 @@ that need them.
 
 - [ ] **Terraform** installed, to apply the export.
 - [ ] **The AWS CLI**, **the gcloud CLI**, or **the Azure CLI** installed, for
-      whichever cloud you target.
+      whichever cloud you target. On Windows, `winget` installs each; the Export
+      panel gives the command.
 - [ ] **A cloud account with credentials and billing set up**, GCP, AWS, or Azure
       (see [[Providers]] for GCP's project and API setup, and Azure's subscription
       and resource providers). You will authenticate to it when you deploy; see
@@ -78,7 +79,13 @@ dev server at it:
 3. Edit it if you want. A shipped lab opens read-only so the baseline is safe. See
    [[Library and Blueprints]] for what loading, saving, and publishing each do.
 4. Open the Export tab. The canvas compiles as you go, validating first and listing any findings.
-5. Press Download. You get a zip of a complete working directory.
+   Set **Deploy from** to the system you will deploy from (Windows, or macOS / Linux).
+5. Press Download (the button names the deploy target). You get a zip of a complete working directory.
+6. Follow the steps the Export panel lists: extract the zip to its own folder and run every
+   step from there, make the SSH key, set the `deploy.tfvars` fields it names for your
+   provider, install the cloud CLI (on Windows, the `winget` command it gives; on macOS and
+   Linux, a link to its install steps) and log in, then run the deploy. `DEPLOYMENT-GUIDE.md`
+   in the export has the long version, and [[Deploying a Range]] covers each step.
 
 ## Skip the canvas
 
@@ -88,14 +95,14 @@ From a source checkout (see Run from source), compile a shipped blueprint from t
 
 ## What the export contains
 
-A complete working directory you unzip and run:
+A complete working directory you extract to its own folder and run from there:
 
 - `DEPLOYMENT-GUIDE.md` at the export root: the step-by-step deploy guide for this export. Open it first.
 - Terraform for the cloud (a root module and `modules/`)
 - Ansible for everything that happens on the hosts
 - `deploy.tfvars` at the export root: the one file you edit before deploying. `deploy.sh` copies it into `terraform/terraform.tfvars` at apply time.
 - `deploy.sh` (and `deploy.ps1` for Windows PowerShell) to apply and provision
-- `manage.sh` (and `manage.ps1`) with `status`, `start`, `stop`, and `teardown` to check on, pause, resume, and tear down the range
+- `manage.sh` (and `manage.ps1`) with `status`, `start`, `stop`, and `teardown` to check on, pause, resume, and tear down the range; run it with no command for its help screen
 - a mode-named briefing (`DEFENSE-BRIEFING.md` for a defense range, `OFFENSE-BRIEFING.md` for attack infrastructure) with the credentials and what is planted where
 
 See [[Deploying a Range]] for the deploy flow.

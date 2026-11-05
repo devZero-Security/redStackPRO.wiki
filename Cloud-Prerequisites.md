@@ -20,6 +20,8 @@ covered on this page, because the Azure deploy checks them before it applies.
 | | |
 |---|---|
 | Always | `terraform`, `ssh`, `tar`, and Python 3.8 or newer |
+| GCP | The Google Cloud CLI (`gcloud`): for the login, which `deploy.sh` checks with it, and for `manage.sh` `status`, `start`, `stop`, and `teardown --force` |
+| AWS | The AWS CLI (`aws`): for `aws configure`, which `deploy.sh` checks with `aws sts get-caller-identity`, and for `manage.sh` `status`, `start`, `stop`, and `teardown --force` |
 | Azure | The Azure CLI (`az`): for `az login`, and for `manage.sh` `status`, `start`, `stop`, and `teardown --force`. A deploy with a service principal runs without it |
 | Never (installs itself) | Ansible: the deploy installs it on the jumpbox over ssh, nothing to add on your machine |
 
@@ -74,8 +76,9 @@ tables, internet gateways, NAT gateways, security groups, security group
 rules, instances, key pairs, Elastic IPs, and VPC peering connections) on the
 account and region you deploy into.
 
-**The one exception, `auto_stop`.** If a topology sets a daily auto-stop
-time, the export also creates `aws_iam_role`, `aws_iam_role_policy`, and
+**The one exception, `auto_stop`.** If a topology sets an auto-stop (Stop at
+a time, or Stop after a number of hours), the export also creates
+`aws_iam_role`, `aws_iam_role_policy`, and
 `aws_scheduler_schedule` (an EventBridge Scheduler schedule that stops the
 range's instances on a cron). That needs `iam:CreateRole`,
 `iam:PutRolePolicy`, `iam:PassRole`, and `scheduler:CreateSchedule` in
@@ -277,11 +280,35 @@ Run it on its own at any time, from the export root:
 
     python azure_preflight.py .
 
+On a pass, the deploy shows one summary line; run it on its own for the full
+table.
+
+### Windows client licensing on Azure
+
+Windows 10 and 11 hosts on Azure boot Microsoft's client images, and a new
+workstation defaults to Windows 11 (see **Windows workstations** in
+[[Providers]]). Microsoft licenses Windows client VMs on Azure only for
+customers with a qualifying license, for example Windows Enterprise E3 or E5
+per user, a Microsoft 365 plan that includes it, or a Visual Studio
+subscription for dev and test. redStackPRO does not set `license_type` on
+these VMs, so license eligibility is yours to confirm; see
+[Microsoft's page](https://learn.microsoft.com/azure/virtual-machines/windows/windows-desktop-multitenant-hosting-deployment).
+When a topology has a Windows 10 or 11 host, the export's `DEPLOYMENT-GUIDE.md`
+carries the same note. On GCP and AWS these hosts boot Windows Server 2022, so
+this does not apply there.
+
 ## Authenticate: AWS CLI
 
 If you do not already have the AWS CLI, install it from the official
 per-OS instructions:
 <https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html>
+
+On Windows, `winget` installs it (PowerShell):
+
+    winget install -e --id Amazon.AWSCLI
+
+The install only updates PATH for new windows, so open a new PowerShell window
+in the export folder before you log in.
 
 Then configure it:
 
@@ -304,6 +331,13 @@ the full precedence order:
 
 If you do not already have it, install the gcloud CLI from the official
 per-OS instructions: <https://cloud.google.com/sdk/docs/install>
+
+On Windows, `winget` installs it (PowerShell):
+
+    winget install -e --id Google.CloudSDK
+
+The install only updates PATH for new windows, so open a new PowerShell window
+in the export folder before you log in.
 
 Then run both of these:
 
@@ -337,6 +371,13 @@ for a shared or headless identity.
 If you do not already have it, install the Azure CLI from the official
 per-OS instructions:
 <https://learn.microsoft.com/cli/azure/install-azure-cli>
+
+On Windows, `winget` installs it (PowerShell):
+
+    winget install -e --id Microsoft.AzureCLI
+
+The install only updates PATH for new windows, so open a new PowerShell window
+in the export folder before you log in.
 
 **With `az login`:**
 
@@ -374,7 +415,7 @@ When these are set, azurerm uses the service principal ahead of any
 in the export, and `deploy.tfvars` has no field for it.
 
 **`manage.sh` needs `az` either way.** `status`, `start`, and `stop` run
-through the Azure CLI (`az vm show`, `az vm start`, `az vm deallocate`), so
+through the Azure CLI (`az vm list`, `az vm start`, `az vm deallocate`), so
 the CLI has to be installed and logged in (`az login`, or
 `az login --service-principal` with the same credentials). `teardown --force`
 deletes the whole resource group with `az group delete`; without `az` it says

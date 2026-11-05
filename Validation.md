@@ -8,9 +8,26 @@ topology.
 Every finding carries a machine-readable code and prose written for a person. The code
 lets tooling react; the prose says what to do.
 
+Each finding is an error, a warning, or info. The compiler refuses to run on any
+error. A warning does not block the export, but is worth reading before you deploy.
+An info finding is a notice that never blocks an export: the export is fine, it may
+just not be what you expect, for example `CAP005`, a Windows 10 or 11 host on GCP or
+AWS, which boots Windows Server 2022 there. The canvas counts and lists info
+findings apart from warnings. A finding about one field is
+shown next to that field in the Inspector, and a finding about the whole topology
+opens Topology settings (the Inspector with nothing selected).
+
 ## Findings
 
-The families you meet most often are below. The full list, with the text for every code, is in `docs/validation.md`. The other families cover naming (NAM), networks and segments (NET), referential integrity (REF), cardinality (CAR), provider capability (CAP), the range model (RNG), VPN access (VPN), peering (PEER), endpoint kinds (END), collectors (LOG), and fronting (FRT).
+The families you meet most often are below. The full list, with the text for every code, is in `docs/validation.md`. The other families cover naming (NAM), networks and segments (NET), domains (DOM), referential integrity (REF), cardinality (CAR), provider capability (CAP), the range model (RNG), trusts (TRU), access rights (ACL), services (SVC), hardening (HRD), the jumpbox (JMP), auto-stop (STP), VPN access (VPN), peering (PEER), endpoint kinds (END), collectors (LOG), and fronting (FRT).
+
+### Schema (SCH)
+
+- `SCH001` (error): a value the topology schema rejects, such as a malformed CIDR,
+  address, prefix, URI prefix, or header name, or an unknown option. A value like
+  that used to compile and then fail in Terraform or Ansible; now it stops the
+  export with a message that names the field and gives an example, and the
+  Inspector marks the field.
 
 ### Redirectors (RDR)
 
@@ -45,10 +62,6 @@ Exposure is a ceiling: a host cannot be more reachable than its segment allows.
 
 - `ORD001` (error): a cycle in the play order derived from the edges. It means the
   topology is wrong, not the ordering logic.
-
-A jumpbox on a WireGuard transport gets a two-stage play order in the export, because
-Ansible cannot configure WireGuard over WireGuard. The compiler splits bootstrap from
-tunnel bring-up automatically, so it is not a validation finding.
 
 ## Compiling a shipped example
 
