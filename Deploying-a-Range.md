@@ -5,10 +5,12 @@ is not in the loop once you press Download.
 
 > [!CAUTION]
 > Deploying creates real, billed resources in your own cloud account: VMs, storage,
-> a public IP or two, and the rest. Nothing in this pipeline stops the clock for
-> you. Tear the range down when you are done (see **Managing a range: status,
-> start, stop, teardown** below), and check your cloud console if a build ever
-> fails partway through.
+> a public IP or two, and the rest. Every shipped blueprint stops its instances 8
+> hours after the first apply, then daily at that time, but stopped disks and
+> reserved addresses still bill, and a topology you start from an empty canvas has
+> no auto-stop until you set one in Topology settings. Tear the range down when you
+> are done (see **Managing a range: status, start, stop, teardown** below), and
+> check your cloud console if a build ever fails partway through.
 
 ## Check AWS quotas first (per region)
 
@@ -60,18 +62,21 @@ macOS, Linux, or Git Bash on Windows:
 
     ssh-keygen -t ed25519 -f keys/id_ed25519 -N ""
 
-Windows PowerShell (the quoting differs):
+Windows PowerShell (5.1 or 7). Leave `-N` off and press Enter twice when it asks
+for a passphrase. The deploy needs a key with no passphrase, and Windows PowerShell
+5.1 drops an empty `-N ''`, so ssh-keygen stops without writing a key:
 
-    ssh-keygen -t ed25519 -f keys\id_ed25519 -N ''
+    ssh-keygen -t ed25519 -f keys\id_ed25519
 
 `keys/` sits beside `DEPLOYMENT-GUIDE.md` at the export root. Already have a key? Point at it with
-`REDSTACKPRO_SSH_KEY=/path/to/key`.
+`REDSTACKPRO_SSH_KEY=/path/to/key bash deploy.sh`, or in PowerShell with
+`$env:REDSTACKPRO_SSH_KEY = 'C:/path/to/key'; .\deploy.ps1`.
 
 ## Fill in the variables
 
 `deploy.tfvars` is a plain text file, one setting per line as `name = "value"`
 (or `name = ["value"]` for a list). It lives at the export root, next to
-`deploy.sh`. Open `export/deploy.tfvars` and set:
+`deploy.sh`. Open `deploy.tfvars` and set:
 
 - `ssh_public_key`: leave it empty and `deploy.sh` fills it from the key in
   `keys/`, or paste the single line from `keys/id_ed25519.pub`.
@@ -80,14 +85,17 @@ Windows PowerShell (the quoting differs):
   `curl https://checkip.amazonaws.com` or by searching "what is my ip".
 
   > [!CAUTION]
-  > This variable gates management access (SSH, RDP, the Guacamole portal) next to
-  > a deliberately vulnerable range. The export ships it commented out, and
+  > This variable gates management access to the jumpbox (SSH, and the Guacamole
+  > portal or the VPN port) next to a deliberately vulnerable range. RDP is not
+  > opened to it: the portal reaches the Windows hosts from the jumpbox. The
+  > export ships it commented out, and
   > `deploy.sh` stops until you set it, suggesting your current public IP when it
   > can look it up. A literal `0.0.0.0/0`, meaning anyone on the internet, is
   > refused too, and the refusal names the override if you really mean it. Set it
   > to your own `/32` (or your team's known ranges).
-- `region` (AWS), `project` and `region` (GCP), or `subscription_id` and
-  `location` (Azure), plus any topology-specific inputs the briefing names. A region
+- `region` (AWS), `project`, `region`, and `zone` (GCP; the zone has to be inside
+  the region), or `subscription_id` and `location` (Azure), plus any
+  topology-specific inputs the briefing names. A region
   (Azure calls it a location) is the cloud's data center location (for example
   `us-east-1` on AWS, `us-east4` on GCP, `eastus2` on Azure); pick one close to you
   or your target. A GCP project is the billing and resource container every GCP
@@ -131,12 +139,13 @@ control it, both optional:
   `udp` or `tcp` (WireGuard is udp only; OpenVPN can run tcp/443 to get
   through a restrictive network).
 
-With a VPN access mode, apply also creates a personal client config for each
-operator on the jumpbox, a WireGuard `.conf` or an OpenVPN `.ovpn`. The private
-keys stay on the jumpbox and never enter the export; only the client config
-file does. Each lands at `/opt/redstackpro/vpn/<handle>.conf` (or `.ovpn`),
-owned by the platform account, so you fetch it yourself over your own ssh
-session:
+With a VPN access mode, provisioning on the jumpbox also creates a personal
+client config for each operator, a WireGuard `.conf` or an OpenVPN `.ovpn`. The
+keys are generated on the jumpbox and never enter the export. Each client config
+holds that operator's private key, so treat it as a credential: fetch it once
+provisioning has finished (`RUN EXITED ok=1`) and hand it only to that operator.
+Each lands at `/opt/redstackpro/vpn/<handle>.conf` (or `.ovpn`), owned by the
+platform account, so you fetch it yourself over your own ssh session:
 
     scp -i keys/id_ed25519 redop@<jumpbox-ip>:/opt/redstackpro/vpn/<handle>.conf .
 
@@ -158,15 +167,18 @@ operator's portal account, and the path to their credential file, with the
 
 ### Managing operators after deploy
 
-Add or remove a teammate on a running jumpbox without a redeploy:
+With a `wireguard` or `openvpn` access mode, add or remove a teammate on a running
+jumpbox without a redeploy:
 
     sudo rsp-operator add <handle> [role]
     sudo rsp-operator remove <handle>
     sudo rsp-operator list
 
-`rsp-operator` generates or revokes the VPN credential and the portal account,
-and keeps a durable roster at `/opt/redstackpro/vpn/operators.json`, so an
-operator added this way survives the next redeploy.
+`rsp-operator` generates or revokes the VPN credential and the portal account
+(an operator added this way gets a portal password of their own, which it
+prints), and keeps a durable roster at `/opt/redstackpro/vpn/operators.json`, so
+an operator added this way survives the next redeploy. A `public` jumpbox has no
+`rsp-operator`: change `operators` on the canvas and deploy again.
 
 A defensive range ignores all of this: `operators`, `access_mode`, and the rest
 are attack-infrastructure-only fields, and a defense range keeps the plain
@@ -174,11 +186,12 @@ public portal.
 
 ## Terraform state
 
-The generated `terraform/versions.tf` declares only `required_version` and
-`required_providers`, no `backend` block, on GCP, AWS, and Azure. That means Terraform
-keeps local state: a `terraform.tfstate` file inside the export's own `terraform/`
-folder, on your machine. There is no remote backend and no state locking, so this is
-a single operator workflow. Do not run `terraform apply` against the same export from
+The generated `terraform/versions.tf` has a `terraform` block (`required_version` and
+`required_providers`) and the provider block, but no `backend` block, on GCP, AWS, and
+Azure. That means Terraform keeps local state: a `terraform.tfstate` file inside the
+export's own `terraform/` folder, on your machine. There is no remote backend, so the
+state and its lock live only on this machine and nothing coordinates two machines;
+this is a single operator workflow. Do not run `terraform apply` against the same export from
 two machines at once, and never commit `terraform.tfstate` (it can hold values that
 should stay private).
 
@@ -228,8 +241,8 @@ with a short result.
 Terraform's output is condensed on screen: the plan line, one line per finished
 resource with its time, name, and kind (`+` created, `~` changed, `-` destroyed),
 an error block in full, and a warning's title. A 47-resource Azure apply prints
-48 lines instead of about 1300. Everything Terraform printed is still in the
-deploy log (see **Deploy logs, for troubleshooting** below).
+48 lines instead of about 1300. Everything `terraform apply` printed is still in
+the deploy log (see **Deploy logs, for troubleshooting** below).
 
     [2/8] Terraform apply .............................. 14:02
           plan  47 to add, 0 to change, 0 to destroy
@@ -258,7 +271,7 @@ A run that gets through ends on a `DONE` box:
 The example is a defense range. On attack infrastructure the account is `redop`
 and the expected time is 60 to 75 minutes. Every command
 the deploy prints, in the box and in the reasons it stops, sits alone on its own
-line under a label ending `run:`, so a copied line is the whole command. Run from
+line under a label that says to run it, so a copied line is the whole command. Run from
 `deploy.ps1`, the box writes Windows paths (`keys\id_ed25519`) and the commands in
 PowerShell form, and the ssh line pastes into PowerShell as is. If a redirector's
 DNS record does not point at it yet, the box adds a `DNS` line naming the A record
@@ -311,10 +324,17 @@ included, is in `~/provision/run-full.log` beside it.
 
 The export ships `verify.py` next to `deploy.sh`. It checks a live range against the
 export that built it and exits 0 (all passed), 1 (a check failed), or 2 (the checks
-could not run).
+could not run). It needs PyYAML on your machine; without it Python stops on the
+import before any check runs:
 
-    python verify.py doors .     # redirector front doors, probed from outside
+    python -m pip install pyyaml
+
+Then, from the export folder:
+
+    python verify.py doors .     # offense only: redirector front doors, probed from outside
     python verify.py stack .     # the range over SSH from the jumpbox
+
+`doors` exits 2 on a defense range, which has no redirector.
 
 `doors` validates each redirector's TLS chain for its cert source, that every front
 door serves its cover page, that decoys differ between doors, that the gating header
@@ -332,7 +352,7 @@ from the box itself, and `OFFENSE-BRIEFING.md` carries the C2 payload recipe (se
 
 Every run of `deploy.sh` (and `deploy.ps1`, which just calls it) writes one
 timestamped log to `logs/deploy-<UTC-timestamp>.log` in the export. It holds every
-phase and everything Terraform printed, in full, including what the screen
+phase and everything `terraform apply` printed, in full, including what the screen
 condenses. It opens with a header (redStackPRO version, provider, Terraform
 version, your system) that goes to the log only, carries no colour codes, and ends
 on a `result: ok` or `result: FAILED (exit N) in phase ...` line, so a log attached
@@ -363,7 +383,10 @@ validator says so with `RDR001`.
 Supply a domain you control, either in the canvas inspector before you compile, or on
 the command line:
 
-    redstackpro compile <blueprint> --hostname your-domain.example -o export
+    redstackpro compile <blueprint> --hostname <your domain> -o export
+
+Use a domain you registered. A hostname containing `example`, `change-me`,
+`changeme`, or `your-domain` is treated as a placeholder and still raises `RDR001`.
 
 After apply, create the A record the briefing names, pointing your subdomain at the
 redirector's address. A DNS A record is the entry that maps a domain name to an IPv4
@@ -396,8 +419,9 @@ Windows PowerShell:
     .\manage.ps1 teardown
 
 Run it with no command (or `help`, `-h`, `--help`) for a help screen written for
-this export: the range name, provider, region, and resource group, GCP project, or
-AWS profile (read from `deploy.tfvars`), each command and what it does on this
+this export: the range name, provider, and region, the resource group (Azure) or
+GCP project read from `deploy.tfvars`, or on AWS the CLI profile from `AWS_PROFILE`
+(`default` when unset), each command and what it does on this
 provider (what still bills after `stop`, what `teardown --force` deletes first),
 the auto-stop schedule, and the CLI and login it needs. An unknown command or
 option prints the same screen and exits 1.
@@ -458,8 +482,7 @@ ends on a `result: ok` or `result: FAILED (exit N)` line.
 partway (Ctrl-C, a closed terminal), the cloud can hold instances Terraform created
 but never recorded in its state. A plain `teardown` cannot see those and may fail
 trying to destroy a network they still sit in; its `FAILED` box then gives the
-`--force` command. `--force` clears the cloud side first, then runs the destroy, so
-nothing is left billing:
+`--force` command. `--force` clears the cloud side first, then runs the destroy:
 
 - GCP and AWS: it deletes (GCP) or terminates (AWS) this range's instances only.
   Every instance carries a `redstackpro_deploy` label (GCP) or tag (AWS), a random
@@ -467,6 +490,8 @@ nothing is left billing:
   that state plus any carrying its id, which still finds one an interrupted apply
   created but never recorded. Other ranges in the same project or region are not
   touched, and with no state it deletes no instance. It needs `gcloud` or `aws`.
+  The sweep covers instances only, so after a forced teardown on GCP or AWS check
+  the console for a leftover static or Elastic IP or NAT gateway.
 - Azure: it deletes the range's whole resource group with `az group delete`, then
   runs the destroy. Without `az` it says so and runs the plain destroy.
 

@@ -6,8 +6,9 @@ do either for you (see [[Concepts]], the export is the boundary):
 1. **Your cloud identity can create the resources the export builds.** VPCs
    or networks, subnets, security groups or firewall rules, instances, and
    elastic or static IPs, at minimum.
-2. **Your machine has the tools the deploy script needs.** Terraform, plus
-   ssh, tar, and Python, none of which redStackPRO installs.
+2. **Your machine has the tools the deploy script needs.** Terraform 1.5 or
+   newer, ssh, tar, Python 3.8 or newer, and your cloud's CLI (`gcloud`, `aws`,
+   or `az`), none of which redStackPRO installs.
 
 This page covers GCP, AWS, and Azure, the three providers tested end to end.
 Proxmox and ESXi are on the roadmap, not yet supported; see [[Providers]] for
@@ -19,15 +20,15 @@ covered on this page, because the Azure deploy checks them before it applies.
 
 | | |
 |---|---|
-| Always | `terraform`, `ssh`, `tar`, and Python 3.8 or newer |
+| Always | `terraform` 1.5 or newer, `ssh`, `tar`, and Python 3.8 or newer |
 | GCP | The Google Cloud CLI (`gcloud`): for the login, which `deploy.sh` checks with it, and for `manage.sh` `status`, `start`, `stop`, and `teardown --force` |
 | AWS | The AWS CLI (`aws`): for `aws configure`, which `deploy.sh` checks with `aws sts get-caller-identity`, and for `manage.sh` `status`, `start`, `stop`, and `teardown --force` |
 | Azure | The Azure CLI (`az`): for `az login`, and for `manage.sh` `status`, `start`, `stop`, and `teardown --force`. A deploy with a service principal runs without it |
 | Never (installs itself) | Ansible: the deploy installs it on the jumpbox over ssh, nothing to add on your machine |
 
 Of these, `ssh` and `tar` ship with Git for Windows and come stock on
-macOS and Linux; you install Terraform and a real Python 3.8+ yourself
-(see [[Getting Started]]). Once all four are present the deploy runs the
+macOS and Linux; you install Terraform, a real Python 3.8+, and the cloud CLI
+yourself (see [[Getting Started]]). Once these are present the deploy runs the
 same way on all three. On Windows, run `.\deploy.ps1` rather
 than `bash deploy.sh` at a PowerShell prompt: PowerShell's `bash` resolves to
 the WSL launcher, a different filesystem with a different home directory and
@@ -64,11 +65,13 @@ The AWS modules create:
 - `aws_instance`, plus the `aws_ami` data source used to resolve the image
 - `aws_key_pair` (one per export, from your `ssh_public_key`)
 - `aws_vpc_peering_connection` and `aws_route` (when a topology peers two
-  networks, for example redStack's attack side reaching into a range)
+  networks, for example redStack's main network and its redirector network)
 
 **Simple path:** attach the `AmazonEC2FullAccess` managed policy to the IAM
-user or role you configure with `aws configure`. It covers every resource
-type above.
+user or role you configure with `aws configure`, and grant the auto-stop
+permissions below as well. AmazonEC2FullAccess covers every resource type above,
+but not the auto-stop role and schedule, and every shipped blueprint turns
+auto-stop on.
 
 **Scoping a custom policy:** grant `ec2:*` (or the narrower set of
 `Create`/`Describe`/`Delete`/`Modify` actions for VPCs, subnets, route
@@ -77,16 +80,28 @@ rules, instances, key pairs, Elastic IPs, and VPC peering connections) on the
 account and region you deploy into.
 
 **The one exception, `auto_stop`.** If a topology sets an auto-stop (Stop at
-a time, or Stop after a number of hours), the export also creates
-`aws_iam_role`, `aws_iam_role_policy`, and
-`aws_scheduler_schedule` (an EventBridge Scheduler schedule that stops the
-range's instances on a cron). That needs `iam:CreateRole`,
-`iam:PutRolePolicy`, `iam:PassRole`, and `scheduler:CreateSchedule` in
-addition to the EC2 permissions above. This is deliberately the export's
-only IAM-touching resource; an identity that cannot create roles fails the
-apply here, by name, rather than partway through something broader. If your
-account restricts IAM role creation, drop `auto_stop` from the topology and
-the apply needs nothing beyond EC2.
+a time, or Stop after a number of hours; every shipped blueprint stops 8 hours
+after the first apply), the export also creates `aws_iam_role`,
+`aws_iam_role_policy`, and `aws_scheduler_schedule` (an EventBridge Scheduler
+schedule that stops the range's instances on a cron), each named
+`<prefix>-auto-stop-<random suffix>`. Grant these in addition to the EC2
+permissions above:
+
+- to create them on the first apply: `iam:CreateRole`, `iam:PutRolePolicy`,
+  `iam:PassRole`, and `scheduler:CreateSchedule`
+- to read them on every later plan and re-run: `iam:GetRole`,
+  `iam:GetRolePolicy`, `iam:ListRolePolicies`, `iam:ListAttachedRolePolicies`,
+  and `scheduler:GetSchedule`, plus `scheduler:UpdateSchedule` when the stop
+  time changes
+- to delete them at teardown: `iam:DeleteRolePolicy`,
+  `iam:ListInstanceProfilesForRole`, `iam:DeleteRole`, and
+  `scheduler:DeleteSchedule`
+
+This is deliberately the export's only IAM-touching resource; an identity that
+cannot create roles fails the apply here, by name, rather than partway through
+something broader. If your account restricts IAM role creation, turn auto-stop
+off in Topology settings before you export, and the apply needs nothing beyond
+EC2.
 
 ### GCP
 
@@ -262,6 +277,8 @@ subscription, for the location in `deploy.tfvars`:
 - whether each size family's vCPU quota has room
 - whether the public IP quota has room
 - whether the resource providers above are registered
+- whether the resource group it would create already exists outside this
+  export's Terraform state
 
 It counts the VMs and public IPs this export's own Terraform state already
 holds, so a re-run does not count the range against itself twice. It asks as
@@ -270,11 +287,18 @@ the identity apply will use: the service principal when `ARM_CLIENT_ID`,
 
 On a problem it stops before anything is created and says what to change: a
 `vm_sizes` block that fits your quota and the sizes your subscription may use,
-the quota to raise, or the `az provider register` command to run. If it cannot
+the quota to raise, the `az provider register` command to run, or another
+`resource_group` to set. If it cannot
 reach Azure (no network, no credentials, a 403) it warns and the deploy
 continues; apply then reports any limit itself. Skip it entirely with:
 
+macOS, Linux, or Git Bash:
+
     REDSTACKPRO_SKIP_PREFLIGHT=1 bash deploy.sh
+
+Windows PowerShell:
+
+    $env:REDSTACKPRO_SKIP_PREFLIGHT = '1'; .\deploy.ps1
 
 Run it on its own at any time, from the export root:
 
@@ -348,9 +372,9 @@ Both matter, and only the first is obvious when it lapses. `gcloud auth
 login` signs in the CLI itself; `gcloud auth application-default login`
 writes Application Default Credentials (ADC), a separate credential file
 that Terraform's Google provider (and the generated `deploy.sh`) actually
-reads. `deploy.sh` checks for ADC before it applies anything and stops with
-a one-line fix (`gcloud auth login && gcloud auth application-default
-login`) if it is missing, rather than a raw Terraform authentication error.
+reads. `deploy.sh` checks for ADC before it applies anything. If it is
+missing, it stops with `GCP credentials are not set.` and prints both login
+commands, each on its own line, rather than a raw Terraform authentication error.
 See the ADC docs:
 <https://cloud.google.com/docs/authentication/provide-credentials-adc>
 

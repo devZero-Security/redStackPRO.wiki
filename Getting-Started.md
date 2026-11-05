@@ -5,7 +5,10 @@
 These are separate from redStackPRO itself; redStackPRO only generates the files
 that need them.
 
-- [ ] **Terraform** installed, to apply the export.
+- [ ] **Terraform** 1.5 or newer installed, to apply the export.
+- [ ] **Python 3.8 or newer, `ssh`, and `tar`** on the machine you deploy from.
+      macOS and Linux ship `ssh` and `tar`; on Windows, Git for Windows supplies
+      them and Git Bash. Install a real Python, not the Microsoft Store stub.
 - [ ] **The AWS CLI**, **the gcloud CLI**, or **the Azure CLI** installed, for
       whichever cloud you target. On Windows, `winget` installs each; the Export
       panel gives the command.
@@ -23,7 +26,8 @@ The canvas itself only needs Docker, or Python and Node, below.
 
 The whole canvas in one container, the API and the web app on one port:
 
-    docker compose up                    # builds from the repo, http://127.0.0.1:8000
+    docker compose up                    # runs the pinned 0.10.0 image, http://127.0.0.1:8000
+    docker compose up --build            # build the image from this checkout instead
 
 Or pull the published image:
 
@@ -62,19 +66,22 @@ Python 3.11 or newer, and Node 24 for the canvas.
 
 The canvas is two processes, the API and the web app:
 
-    redstackpro serve                    # http://127.0.0.1:8000
-    cd frontend && npm install && npm run dev
+    redstackpro serve                    # the API, http://127.0.0.1:8000
+    cd frontend && npm install && npm run dev   # the canvas, http://localhost:5173
+
+Open the canvas at <http://localhost:5173>. Port 8000 serves the canvas only after a
+`npm run build` in `frontend/`.
 
 `redstackpro serve --port 8787` moves the API to a different port. Point the canvas
 dev server at it:
 
-    REDSTACKPRO_API=http://127.0.0.1:8787            # bash / Git Bash
+    REDSTACKPRO_API=http://127.0.0.1:8787 npm run dev                # bash / Git Bash, in frontend/
 
-    $env:REDSTACKPRO_API="http://127.0.0.1:8787"      # PowerShell
+    $env:REDSTACKPRO_API = 'http://127.0.0.1:8787'; npm run dev      # PowerShell, in frontend/
 
 ## Your first topology
 
-1. Open the canvas and click **Load blueprint** to open a shipped starting point (for example goad-light).
+1. Open the canvas, pick **Defense** in the mode switch at the top, and click **Load blueprint**. Choose **GOAD-Light** (or, in **Offense**, a stack such as **redStack**).
 2. Choose your cloud in the toolbar provider selector (GCP, AWS, or Azure).
 3. Edit it if you want. A shipped lab opens read-only so the baseline is safe. See
    [[Library and Blueprints]] for what loading, saving, and publishing each do.
@@ -93,6 +100,11 @@ From a source checkout (see Run from source), compile a shipped blueprint from t
 
     redstackpro compile frontend/public/goad/goad-light.json -o export
 
+The command line defaults to GCP. Pass `--provider aws` or `--provider azure` for
+the other clouds, and `--hostname <your domain>` for a blueprint with a redirector.
+`-o` replaces the folder it writes to, so compile a changed topology into a new
+folder rather than over one you deployed.
+
 ## What the export contains
 
 A complete working directory you extract to its own folder and run from there:
@@ -104,5 +116,6 @@ A complete working directory you extract to its own folder and run from there:
 - `deploy.sh` (and `deploy.ps1` for Windows PowerShell) to apply and provision
 - `manage.sh` (and `manage.ps1`) with `status`, `start`, `stop`, and `teardown` to check on, pause, resume, and tear down the range; run it with no command for its help screen
 - a mode-named briefing (`DEFENSE-BRIEFING.md` for a defense range, `OFFENSE-BRIEFING.md` for attack infrastructure) with the credentials and what is planted where
+- `verify.py`, to check the deployed range: `python verify.py stack .` (the range over SSH from the jumpbox) and, on attack infrastructure, `python verify.py doors .` (the redirector front doors, from outside). It needs PyYAML (`python -m pip install pyyaml`).
 
 See [[Deploying a Range]] for the deploy flow.

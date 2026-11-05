@@ -33,7 +33,8 @@ with their solutions, because those are operator validation references.
 
 > [!IMPORTANT]
 > **The export is the boundary.** The canvas generates files; you run them under your
-> own credentials. redStackPRO never deploys anything and never holds a secret.
+> own credentials. redStackPRO never deploys anything and never holds your cloud
+> credentials or keys.
 
 ---
 

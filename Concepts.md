@@ -6,13 +6,16 @@ The **canvas** is the surface you work on. The **topology** is what you build on
 the infrastructure as nodes and edges. The topology is the product; the
 canvas is a view onto it, and the compiler turns it into deployable code.
 
-Provider vocabulary never appears in the topology. You describe what a thing is and
-how it connects, not AWS resource types or Proxmox bridges.
+Provider vocabulary stays out of the nodes and edges. You describe what a thing is
+and how it connects, not AWS resource types or Proxmox bridges. The document only
+records the deploy target and region the canvas last chose (`provider`, `region`),
+and a compile can override both.
 
 ## Node kinds
 
-A node's kind is what it is: network, segment, teamserver, redirector, collector,
-jumpbox, operator box. Grouping kinds like network and segment are nodes as well,
+A node's kind is what it is. Offense: redirector, teamserver, collector, operator
+box. Defense: domain, domain controller, server, workstation, SIEM. Both: network,
+subnet (the `segment` kind), jumpbox. Grouping kinds like network and segment are nodes as well,
 not a separate container layer, so every edge endpoint is just a node id.
 
 ## Edges
@@ -20,14 +23,19 @@ not a separate container layer, so every edge endpoint is just a node id.
 Edges connect nodes and carry meaning. A `fronts` edge puts a redirector in front of
 a teamserver. A `logs_to` edge sends a host's telemetry to a collector. The compiler
 derives firewall rules, play ordering, and references from the edges, so a rule
-exists because an edge does.
+that admits traffic from outside the range exists because an edge does. An offense
+stack is also open to itself internally; see [[Providers]].
 
 ## Overlays
 
 Overlays are per-node parameters: which C2 on this teamserver, which gating rules on
 this redirector, which services on this jumpbox. Every overlay field is either
 user-supplied or derived. User-supplied fields become form inputs on the canvas and
-tfvars entries in the export. Derived fields become references you never see.
+are compiled into the generated Terraform and Ansible. Derived fields become
+references you never see. `deploy.tfvars` holds only what depends on your account
+and where you deploy: the project or subscription, the region (plus the GCP zone or
+the Azure resource group), your key, `operator_source_ranges`, and a few optional
+overrides such as `lab_password`.
 
 ## Two modes
 
@@ -47,8 +55,8 @@ browser-based remote-desktop gateway) open to the internet, restricted to the
 CIDRs listed in `operator_source_ranges`.
 
 Set `access_mode` to `wireguard` or `openvpn` instead and the jumpbox becomes a
-personal VPN endpoint for each declared `operator`: apply generates a private
-WireGuard or OpenVPN credential per handle, on the jumpbox, and the portal
+personal VPN endpoint for each declared `operator`: provisioning generates a
+private WireGuard or OpenVPN credential per handle, on the jumpbox, and the portal
 moves behind that tunnel rather than sitting on the open internet. SSH stays
 open on either access mode, because the admin still deploys and manages the
 box over it.
@@ -60,12 +68,13 @@ they have one. A `defense` topology ignores `operators` and `access_mode`
 public portal.
 
 See [[Deploying a Range]] for the fields, the firewall behavior, and
-`rsp-operator` for managing operators on a running jumpbox.
+`rsp-operator` for managing operators on a running jumpbox with a VPN access mode.
 
 ## Blueprints
 
-A blueprint is a read-only starting point you clone into your own private copy, not
-something you edit in place. Cloning one always gives you a private copy to edit; the
+A blueprint is a starting point you copy into your own private topology, not
+something you edit in place (only the owner of a published blueprint can edit it).
+Saving or cloning one gives you a private copy to edit; the
 baseline stays put. There are two kinds. **Shipped blueprints** (the GOAD family, the
 redStack stack, and the rest) load from the canvas with **Load blueprint**. **Published
 blueprints** are topologies someone saved and then published to the Library so others
@@ -78,15 +87,16 @@ the blueprint is the starting point and your clone of it is a **topology**. See
 A few cloud terms come up across this wiki without being defined where they appear.
 Plain definitions, not exhaustive ones:
 
-- **VPC** (Virtual Private Cloud): an isolated network inside a cloud account. Every
-  redStackPRO network compiles to one of these.
+- **VPC** (Virtual Private Cloud; Azure calls it a VNet): an isolated network inside
+  a cloud account. Every redStackPRO network compiles to one of these.
 - **Subnet**: a slice of a VPC's address range that hosts actually sit in.
 - **NAT gateway**: a managed device that lets hosts with no public address reach the
   internet outbound (updates, package installs) without being reachable from it.
-- **Elastic IP** (AWS's term; GCP calls it a static external address): a public IPv4
+- **Elastic IP** (AWS's term; GCP calls it a static external address, Azure a static
+  public IP): a public IPv4
   address that stays the same across a stop and restart, rather than changing every
   time.
-- **VPC peering**: a private network path between two VPCs, so hosts in one can
+- **VPC peering** (VNet peering on Azure): a private network path between two VPCs, so hosts in one can
   reach hosts in the other without going over the public internet.
 - **Apply**: the Terraform step that actually creates or changes cloud resources to
   match a plan. `terraform apply` is what your money starts paying for.

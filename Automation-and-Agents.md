@@ -14,21 +14,24 @@ person who started it.
 
 ## What an agent reads
 
-- The document schema, at `src/redstackpro/schema/topology/` and at `GET /api/v1/registry/schema`.
+- The document schema, at [src/redstackpro/schema/topology/](https://github.com/devZero-Security/redStackPRO/tree/main/src/redstackpro/schema/topology) and at `GET /api/v1/registry/schema`.
   The canvas renders its own forms from this rather than hardcoding fields.
 - The vocabulary, at `GET /api/v1/registry/palette`, `/registry/providers` and
   `/registry/roles`: the node kinds, providers and edge roles that exist.
 - The API contract at `/docs` and `/openapi.json`, which an LLM can ingest as tools.
-- `docs/architecture.md`, `docs/schema.md` and `docs/validation.md` for how the
-  pipeline fits together and what each finding means.
+- [docs/architecture.md](https://github.com/devZero-Security/redStackPRO/blob/main/docs/architecture.md),
+  [docs/schema.md](https://github.com/devZero-Security/redStackPRO/blob/main/docs/schema.md) and
+  [docs/validation.md](https://github.com/devZero-Security/redStackPRO/blob/main/docs/validation.md)
+  for how the pipeline fits together and what each finding means.
 
 ## The loop
 
 1. Read the schema and the registry to learn the vocabulary.
 2. Compose or edit a topology as JSON.
 3. `POST /api/v1/validate` with `{"document": <topology>, "provider": "gcp"}`. You
-   get back `valid`, error and warning counts, and structured findings, each with a
-   stable `code`, the target ids, a message and a remedy. Nothing is stored.
+   get back `valid`, the `errors`, `warnings` and `infos` counts, and structured
+   findings, each with a stable `code`, a `severity`, the target ids, a message, a
+   remedy, and the `field` when the finding is about one field. Nothing is stored.
 4. Fix what the findings name, then validate again.
 5. `POST /api/v1/compile` with the same body. You get the working directory as a
    file map, or a 422 whose details carry the same findings, because the compiler

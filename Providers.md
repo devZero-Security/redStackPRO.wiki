@@ -1,9 +1,10 @@
 # Providers
 
-Node kinds declare what they need (a public IP, a Windows image, nested virt, private
-DNS). Providers declare what they can do. The canvas warns at design time when a
-topology asks for something a target cannot deliver, which is what keeps one provider
-from forking into many.
+Node kinds declare what they need (compute, a public address, a Windows or Linux
+image, outbound routing). Providers declare what they can do. When a topology asks
+for something the target cannot deliver, the canvas raises an error at design time
+(`CAP001`, `CAP002`, `CAP004`), which is what keeps one provider from forking into
+many.
 
 ## Support matrix
 
@@ -64,10 +65,10 @@ Notes that differ from GCP and AWS:
   compute billing, and the jumpbox keeps its public IP. `manage.sh` `status`,
   `start`, `stop`, and `teardown --force` need the Azure CLI installed and
   logged in; `teardown --force` deletes the whole resource group.
-- **Name resolution.** redStackPRO declares no managed private DNS for Azure,
-  so do not rely on range hosts resolving by name the way they can on GCP or
-  AWS. Use static hosts entries, as on-prem; the solution guides set them up
-  either way.
+- **Name resolution.** No provider gets a managed private DNS zone from the
+  export, Azure included, so do not rely on range hosts resolving each other by
+  name from your operator box. Use static hosts entries; the solution guides set
+  them up.
 - **No poisoning techniques.** Like GCP and AWS, Azure's software-defined
   network drops L2 broadcast and multicast, so `llmnr_poisoning`,
   `nbtns_poisoning`, `responder`, `ntlm_relay`, and `ldap_signing_off` are
@@ -90,7 +91,7 @@ What a Windows 10 or 11 host boots depends on the provider:
 
 | Provider | Windows 11 | Windows 10 |
 |---|---|---|
-| Azure | the `windows-11` Marketplace image, release `win11-26h2-pro` | the `Windows-10` Marketplace image, release `win10-22h2-pro-g2` |
+| Azure | the `windows-11` Marketplace image, SKU `win11-26h2-pro` | the `Windows-10` Marketplace image, SKU `win10-22h2-pro-g2` |
 | GCP, AWS | Windows Server 2022 | Windows Server 2022 |
 
 GCP and AWS publish no Windows client image, so a Windows 10 or 11 host there
@@ -160,9 +161,10 @@ subscribe once yourself.
 ### Key pair name
 
 An EC2 key pair name is region-global (unique per region across the account). The
-export names the key pair from the topology prefix (`var.key_name` defaults to
-`<prefix>-key`), so two ranges with the same prefix in one region collide on it.
-Keep the topology prefix unique per range.
+export names the key pair `<prefix>-key` plus a random suffix per deployment, kept in
+that deployment's Terraform state (the auto-stop IAM role and schedule get the same
+suffix), so two ranges in one region never collide on it, even with the same
+prefix. A distinct prefix per range still keeps host names clear.
 
 ## GCP quotas and setup
 
@@ -178,8 +180,8 @@ will create anything. If you do not already have one:
     gcloud billing projects link <project-id> --billing-account=<billing-account-id>
 
 Or create the project and link a billing account from the console
-(console.cloud.google.com). Either way, `project` in `terraform.tfvars` is this
-project's id, not its display name.
+(console.cloud.google.com). Either way, `project` in `deploy.tfvars` is this
+project's id, not its display name or number.
 
 ### Compute Engine API
 
@@ -248,8 +250,12 @@ See [[Validation]].
 
 ## Ingress ports by node kind
 
-Every ingress rule the compiler writes exists because an edge in the topology called
-for it, or because of `operator_source_ranges`. Nothing is open by default. Egress is
+Every rule that admits traffic from outside the range exists because an edge called
+for it or because of `operator_source_ranges`; nothing is open to the internet by
+default. Inside, an offense stack is open to itself: every host accepts all traffic
+from the stack's own networks, peered ones included. A defense range stays
+segmented: domain hosts and the SIEM accept all traffic from their own segment, and
+everything else is edge derived. Egress is
 a separate question: the cloud providers leave the security group or firewall open at
 egress, and what actually leaves is decided by a segment's `egress` field and its NAT
 or internet gateway routing, not by a port rule.
@@ -261,6 +267,7 @@ or internet gateway routing, not by a port rule.
 | jumpbox | `operator_source_ranges` | the `vpn_port` overlay (default 51820 WireGuard, 1194 OpenVPN) | the `vpn_protocol` overlay (udp or tcp) | operator VPN access, `access_mode: wireguard` or `openvpn` only; the portal then sits behind this tunnel instead of on 443 |
 | jumpbox | its own segment | all | all | the foothold rule: accepts traffic range hosts initiate back to it, such as a coerced or relayed NTLM callback, or a pivot return |
 | redirector | `0.0.0.0/0` | the `fronts` edge's `listen_port` (443 in every shipped example) | tcp, or udp when the edge's protocol is `dns` | the fronted C2 traffic |
+| teamserver | the redirector on a `fronts` edge | the edge's `upstream_port` (443) | tcp | fronted C2 traffic forwarded by the redirector |
 | redirector | `0.0.0.0/0` | 80 | tcp | the Certbot ACME http-01 challenge, and the http to https redirect |
 | teamserver | the operator(s) that drive it | Mythic 7443, Sliver 31337, Adaptix 4321 | tcp | the C2's own operator control plane (a `none` teamserver opens none; see the note below) |
 | collector | senders on a `logs_to` edge | the collector's `ingest_port` overlay, default 5044 | tcp | log shipping ingest, Logstash's beats input by default |

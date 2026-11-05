@@ -19,8 +19,9 @@ rather than passed to the teamserver.
   value shipped in a blueprint is a value everyone already has.
 - The same value reaches the teamserver through the `fronts` edge, so the C2 profile and
   the redirector cannot drift apart.
-- Known scanners, AV vendors, and TOR exits can be blocked. The bundled blocklist ships
-  with the redirector role.
+- Known scanners, AV vendors, and TOR exits are turned away by default, from the
+  blocklist that ships with the redirector role. Set `gating.redirect_rules` to false
+  for lab work where that noise is the point.
 
 ## The payload recipe
 
@@ -65,6 +66,6 @@ news, travel, sport, food, IT, a web server, and a maintenance page.
 
 - `RDR001` (error): the redirector has no domain, or the domain is still a
   placeholder. Supply one you control. See [[Deploying a Range]].
-- `RDR002` (warning): a cover knob is set that needs an asset pack (for example a hero
-  video) but none was supplied. The page is fine and falls back; the canvas flags it so
-  a knob that looks applied is not silently a no-op.
+- `RDR002` (warning): `decoy_video` is on but no `decoy_asset_pack` is set. Only your
+  own asset pack can supply the clip, so the hero falls back to a still. The page is
+  fine; the warning stops the setting from looking applied when it is not.

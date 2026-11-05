@@ -3,8 +3,9 @@
 redStackPRO has two kinds of starting point, and both are **blueprints**: shipped
 blueprints you load from the canvas, and published blueprints in your **Library**,
 where your own saved topologies live and where you can offer one as a blueprint for
-your team to clone. A blueprint is always a read-only starting point; you clone it
-into your own private **topology**. This page is the one place that explains what
+your team to clone. A blueprint is a starting point you clone into your own private
+**topology**; only the owner of a published blueprint can edit it. This page is the
+one place that explains what
 each button actually does.
 
 ## Shipped blueprints
@@ -35,11 +36,12 @@ its name.
 
 ## Publishing (blueprints)
 
-**Publish**, from the Library's **Your topologies** list, takes one of your own
-saved topologies and offers it as a **blueprint**: a read-only starter that anyone
-on your org can clone into their own private copy. Your original is untouched and
-stays exactly as it was, still listed under Your topologies, still yours to edit and
-re-save.
+**Publish**, from the Library's **Your topologies** list, offers one of your own
+saved topologies as a **blueprint** that anyone on your org can clone into their
+own private copy. It is not copied: the topology moves out of Your topologies into
+the Library's **Blueprints** list, and it stays yours to edit. A clone gets the
+version that was current when you published; publishing again releases your
+latest version.
 
 Publishing shares within your org, not with the public at large.
 
@@ -55,8 +57,8 @@ authenticated, multi-tenant access are part of the enterprise edition. If you ne
 publishing to be scoped to specific people rather than to whoever can reach the
 instance, do not rely on the shipped build for that boundary.
 
-**Unpublish** takes it back out of the blueprint list. It has no effect on anyone
-who already cloned it; a clone is an independent copy from the moment it is made.
+**Unpublish** moves it back into Your topologies. It has no effect on anyone who
+already cloned it; a clone is an independent copy from the moment it is made.
 
 ## Cloning
 

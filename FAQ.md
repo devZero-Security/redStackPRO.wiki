@@ -32,8 +32,10 @@ will not fit it stops and prints what to change: a `vm_sizes` block for
 Yes, on an Offense (attack infrastructure) jumpbox. Name your `operators` (handle
 plus role) and each gets their own Guacamole portal login on the shared lab
 password. Set the jumpbox `access_mode` to `wireguard` or `openvpn` and every
-operator also gets a personal VPN credential generated on the jumpbox at apply. Add
-or remove a teammate on a running box with `sudo rsp-operator add <handle>`. A
+operator also gets a personal VPN credential generated on the jumpbox during
+provisioning, and you can add or remove a teammate on the running box with
+`sudo rsp-operator add <handle>`. On the default public portal, add them to
+`operators` and deploy again. A
 Defense range ignores `operators` and `access_mode` and keeps the plain public
 portal. See [[Deploying a Range]].
 
@@ -42,13 +44,15 @@ The canvas is the surface you work on. The topology is what you build on it, the
 infrastructure as nodes and edges. The topology is the thing that compiles and deploys.
 
 **Can I edit a shipped lab?**
-Yes. A lab opens read-only so the baseline is safe. Clone it and the copy is yours to
-change. See [[Labs]].
+Yes. A shipped lab opens locked so the baseline stays intact. Click **Unlock to
+edit**, then **Save**: you get a private topology of your own, and the shipped
+blueprint is unchanged. See [[Library and Blueprints]].
 
 **Where do the walkthrough solutions come from?**
 They ship with the labs, under `docs/solutions/` in the repo (one folder per lab, linked
 from [[Labs]]). Each one is generated from, or hand-authored against, the same topology
-that gets deployed, so it matches what you get. redStackPRO is a validation range, so
+that gets deployed. Read the status line at the top of each page: some are validated
+live, others are authored and not yet run against a live range. redStackPRO is a validation range, so
 the solutions are references, not spoilers.
 
 **Docker or from source?**

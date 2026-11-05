@@ -1,7 +1,8 @@
 # Validation
 
-Validation lives in the topology layer, not the compiler. A redirector with no upstream
-teamserver, a segment with unintended egress, a host with no reachable management path:
+Validation lives in the topology layer, not the compiler. A teamserver no redirector
+fronts, a host in a no-egress subnet that still needs packages, a host with no
+management path:
 these light up live in the canvas, and the compiler refuses to run on an invalid
 topology.
 
@@ -19,7 +20,7 @@ opens Topology settings (the Inspector with nothing selected).
 
 ## Findings
 
-The families you meet most often are below. The full list, with the text for every code, is in `docs/validation.md`. The other families cover naming (NAM), networks and segments (NET), domains (DOM), referential integrity (REF), cardinality (CAR), provider capability (CAP), the range model (RNG), trusts (TRU), access rights (ACL), services (SVC), hardening (HRD), the jumpbox (JMP), auto-stop (STP), VPN access (VPN), peering (PEER), endpoint kinds (END), collectors (LOG), and fronting (FRT).
+The families you meet most often are below. The full list, with the text for every code, is in [docs/validation.md](https://github.com/devZero-Security/redStackPRO/blob/main/docs/validation.md). The other families cover naming (NAM), networks and segments (NET), domains (DOM), referential integrity (REF), cardinality (CAR), provider capability (CAP), the range model (RNG), trusts (TRU), access rights (ACL), services (SVC), hardening (HRD), the jumpbox (JMP), auto-stop (STP), VPN access (VPN), peering (PEER), endpoint kinds (END), collectors (LOG), and fronting (FRT).
 
 ### Schema (SCH)
 
@@ -33,13 +34,14 @@ The families you meet most often are below. The full list, with the text for eve
 
 - `RDR001` (error): a redirector has no domain, or its domain is still a placeholder.
   A domain has to be registered and pointed at the box by hand. Supply one you control.
-- `RDR002` (warning): a cover knob is set that needs an asset pack but none was supplied.
-  The page falls back and is fine; the flag stops a knob that looks applied from being a
-  silent no-op.
+- `RDR002` (warning): `decoy_video` is on but no `decoy_asset_pack` is set, so the hero
+  falls back to a still. The page is fine; the warning stops the setting from looking
+  applied when it is not.
 
 ### Management path (MGT)
 
-Keeps every managed host reachable.
+Keeps every managed host reachable. Offense topologies only; a defense range's
+jumpbox and hosts sit on an isolated lab subnet and are exempt.
 
 - `MGT001` (error): a host has no management path. Nothing manages its segment or
   network, and it is not directly reachable. The jumpbox, and any host that already
@@ -68,4 +70,7 @@ Exposure is a ceiling: a host cannot be more reachable than its segment allows.
 Shipped examples that carry a redirector arrive one field short on purpose (see
 `RDR001`). Pass a domain you control:
 
-    redstackpro compile <blueprint> --hostname your-domain.example -o export
+    redstackpro compile <blueprint> --hostname <your domain> -o export
+
+Use a domain you registered. A hostname containing `example`, `change-me`,
+`changeme`, or `your-domain` is treated as a placeholder and still raises `RDR001`.
