@@ -58,16 +58,22 @@ PowerShell:
 
 Python 3.11 or newer, and Node 24 for the canvas.
 
-    git clone https://github.com/devZero-Security/redStackPRO.git && cd redStackPRO
+    git clone https://github.com/devZero-Security/redStackPRO.git
+    cd redStackPRO
     python -m venv .venv
     . .venv/bin/activate            # bash (Linux / macOS)
     .venv\Scripts\Activate.ps1      # PowerShell (Windows)
     pip install -e ".[dev]"
 
-The canvas is two processes, the API and the web app:
+The canvas is two processes, the API and the web app. Start the API:
 
     redstackpro serve                    # the API, http://127.0.0.1:8000
-    cd frontend && npm install && npm run dev   # the canvas, http://localhost:5173
+
+It keeps that terminal busy. In a second terminal, from the repo root:
+
+    cd frontend
+    npm install
+    npm run dev                          # the canvas, http://localhost:5173
 
 Open the canvas at <http://localhost:5173>. Port 8000 serves the canvas only after a
 `npm run build` in `frontend/`.
@@ -116,6 +122,6 @@ A complete working directory you extract to its own folder and run from there:
 - `deploy.sh` (and `deploy.ps1` for Windows PowerShell) to apply and provision
 - `manage.sh` (and `manage.ps1`) with `status`, `start`, `stop`, and `teardown` to check on, pause, resume, and tear down the range; run it with no command for its help screen
 - a mode-named briefing (`DEFENSE-BRIEFING.md` for a defense range, `OFFENSE-BRIEFING.md` for attack infrastructure) with the credentials and what is planted where
-- `verify.py`, to check the deployed range: `python verify.py stack .` (the range over SSH from the jumpbox) and, on attack infrastructure, `python verify.py doors .` (the redirector front doors, from outside). It needs PyYAML (`python -m pip install pyyaml`).
+- `verify.py`, to check the deployed range: `python verify.py stack .` (the range over SSH from the jumpbox) and, on attack infrastructure, `python verify.py doors .` (the redirector front doors, from outside). It needs PyYAML (`python -m pip install pyyaml`). Use `python3` in place of `python` on macOS and Linux; [[Deploying a Range]] covers a pip that refuses the install.
 
 See [[Deploying a Range]] for the deploy flow.

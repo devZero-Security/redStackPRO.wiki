@@ -325,14 +325,29 @@ included, is in `~/provision/run-full.log` beside it.
 The export ships `verify.py` next to `deploy.sh`. It checks a live range against the
 export that built it and exits 0 (all passed), 1 (a check failed), or 2 (the checks
 could not run). It needs PyYAML on your machine; without it Python stops on the
-import before any check runs:
+import before any check runs.
+
+Windows (PowerShell or Git Bash):
 
     python -m pip install pyyaml
 
-Then, from the export folder:
+macOS or Linux:
+
+    python3 -m pip install pyyaml
+
+If pip refuses with `externally-managed-environment` (Debian 12, Ubuntu 23.04 and
+later, Homebrew Python), install the distribution package instead
+(`sudo apt install python3-yaml` on Debian and Ubuntu) or install PyYAML in a venv.
+
+Then, from the export folder. Windows:
 
     python verify.py doors .     # offense only: redirector front doors, probed from outside
     python verify.py stack .     # the range over SSH from the jumpbox
+
+macOS or Linux:
+
+    python3 verify.py doors .    # offense only: redirector front doors, probed from outside
+    python3 verify.py stack .    # the range over SSH from the jumpbox
 
 `doors` exits 2 on a defense range, which has no redirector.
 

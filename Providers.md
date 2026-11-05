@@ -65,10 +65,6 @@ Notes that differ from GCP and AWS:
   compute billing, and the jumpbox keeps its public IP. `manage.sh` `status`,
   `start`, `stop`, and `teardown --force` need the Azure CLI installed and
   logged in; `teardown --force` deletes the whole resource group.
-- **Name resolution.** No provider gets a managed private DNS zone from the
-  export, Azure included, so do not rely on range hosts resolving each other by
-  name from your operator box. Use static hosts entries; the solution guides set
-  them up.
 - **No poisoning techniques.** Like GCP and AWS, Azure's software-defined
   network drops L2 broadcast and multicast, so `llmnr_poisoning`,
   `nbtns_poisoning`, `responder`, `ntlm_relay`, and `ldap_signing_off` are
@@ -79,6 +75,11 @@ Notes that differ from GCP and AWS:
   qualifying license. redStackPRO does not set `license_type`, so eligibility is
   yours to confirm. See **Windows client licensing on Azure** in
   [[Cloud Prerequisites]].
+
+**Name resolution** is the same on Azure as on GCP and AWS: the export creates no
+managed private DNS zone on any provider, so do not rely on resolving range hosts
+by name from your operator box. Use static hosts entries, which the solution guides
+set up.
 
 ## Windows workstations
 
@@ -267,8 +268,8 @@ or internet gateway routing, not by a port rule.
 | jumpbox | `operator_source_ranges` | the `vpn_port` overlay (default 51820 WireGuard, 1194 OpenVPN) | the `vpn_protocol` overlay (udp or tcp) | operator VPN access, `access_mode: wireguard` or `openvpn` only; the portal then sits behind this tunnel instead of on 443 |
 | jumpbox | its own segment | all | all | the foothold rule: accepts traffic range hosts initiate back to it, such as a coerced or relayed NTLM callback, or a pivot return |
 | redirector | `0.0.0.0/0` | the `fronts` edge's `listen_port` (443 in every shipped example) | tcp, or udp when the edge's protocol is `dns` | the fronted C2 traffic |
-| teamserver | the redirector on a `fronts` edge | the edge's `upstream_port` (443) | tcp | fronted C2 traffic forwarded by the redirector |
 | redirector | `0.0.0.0/0` | 80 | tcp | the Certbot ACME http-01 challenge, and the http to https redirect |
+| teamserver | the redirector on a `fronts` edge | the edge's `upstream_port` (443 in every shipped example) | tcp, or udp when the edge's protocol is `dns` | fronted C2 traffic forwarded by the redirector |
 | teamserver | the operator(s) that drive it | Mythic 7443, Sliver 31337, Adaptix 4321 | tcp | the C2's own operator control plane (a `none` teamserver opens none; see the note below) |
 | collector | senders on a `logs_to` edge | the collector's `ingest_port` overlay, default 5044 | tcp | log shipping ingest, Logstash's beats input by default |
 
