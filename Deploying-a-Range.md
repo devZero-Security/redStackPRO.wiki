@@ -542,12 +542,12 @@ auto-stop policy is `<prefix>-auto-stop`), with no per-deployment suffix, and
 network and firewall rule names are unique across the whole project, so a second
 range with the same prefix stops at apply on a name already in use, in any region.
 The shipped blueprints all start on `def` (defense) or `off` (offense), so change
-the prefix before the second deploy. On AWS the account-global names (the key pair
-and the auto-stop IAM role and schedule) carry an automatic per-deployment suffix,
-so ranges in one account never collide. On Azure the resource group is the range.
-Its default name comes from the prefix and the topology name, so two ranges with
-different names get different groups, and the preflight stops an export whose group
-already exists outside its own state.
+the prefix before the second deploy. On AWS the names that must be unique in the
+account or region (the key pair and the auto-stop IAM role and schedule) carry an
+automatic per-deployment suffix, so ranges in one account never collide. On Azure
+the resource group is the range. Its default name comes from the prefix and the
+topology name, so two ranges with different names get different groups, and the
+preflight stops an export whose group already exists outside its own state.
 
 ## Providers
 
