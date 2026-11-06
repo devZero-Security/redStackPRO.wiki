@@ -239,66 +239,50 @@ provider and region, and the path of this run's log. Then it prints numbered pha
 `[1/7] Terraform apply` to `[7/7] Launch provisioning on the jumpbox` on GCP and AWS,
 or eight on Azure with `[1/8] Preflight: VM sizes, quota, providers` first. Each
 phase line carries the time it started, and each phase ends on an indented `ok` line
-with a short result.
+with a short result. A yellow `note` line reports something the deploy did for you,
+such as filling an empty `ssh_public_key` from the key in `keys/`.
 
-Terraform's output is condensed on screen: the plan line, one line per finished
-resource with its time, name, and kind (`+` created, `~` changed, `-` destroyed),
-an error block in full, and a warning's title. A 47-resource Azure apply prints
-48 lines instead of about 1220. Everything `terraform apply` printed is still in
-the deploy log (see **Deploy logs, for troubleshooting** below).
+![The start of a GOAD-Light deploy on Azure, run with deploy.ps1: the red redStackPRO wordmark, the DEPLOY title box with the provider, region, and log path, a yellow note that ssh_public_key was derived from keys/id_ed25519, phase 1 of 8 (Preflight) ending on a green ok line, then phase 2 of 8 (Terraform apply) with its plan line and the first green plus lines, one per created resource](images/terminal-deploy-hero.png)
 
-    [2/8] Terraform apply .............................. 14:02
-          plan  47 to add, 0 to change, 0 to destroy
-          ...
-          +  1m55s  smk-wks01/redstackpro-winrm (virtual machine extension)
-          ...
-          ok  47 resources in 12m04s
+That is the start of an Azure deploy from `deploy.ps1`.
+[The complete run](images/terminal-deploy-full.png) shows all eight phases and
+every resource line.
 
-A run that gets through ends on a `DONE` box:
+Terraform's output is condensed on screen: the plan line, then one line per
+finished resource with its mark (`+` created, `~` changed, `-` destroyed), how long
+it took, its name, and its kind; an error block in full; and a warning's title. The
+47-resource Azure apply above prints 48 lines (the plan line and one per resource)
+instead of about 1220, then `ok  47 resources in 5m58s`. Everything
+`terraform apply` printed is still in the deploy log (see **Deploy logs, for
+troubleshooting** below).
 
-    ==============================================================
-     DONE  Infrastructure is up. Provisioning is running.
-    --------------------------------------------------------------
-     Portal    https://<jumpbox>/guacamole
+A run that gets through ends on a green `DONE` box:
 
-     Logins, run:
-       terraform -chdir=terraform output guacamole
+![The end of the same deploy: phases 3 to 8 of 8, each with its start time and a green ok line, then the green DONE box: Infrastructure is up, Provisioning is running, with the portal URL, the command that prints the logins, the ssh command that runs rsp-watch to watch provisioning, the finish condition RUN EXITED ok=1 (45-75 min), and the log path](images/terminal-deploy-done.png)
 
-     Watch provisioning, run (Ctrl-C stops watching, not the build):
-       ssh -i keys/id_ed25519 blueop@<jumpbox> "tail -f ~/provision/run.log"
+The box gives the portal address, the command that prints the portal logins
+(`terraform -chdir=terraform output guacamole`), the ssh line that watches
+provisioning (see **Following provisioning on the jumpbox** below), how to tell
+provisioning has finished, and the deploy log's path. The example is a defense
+range. On attack infrastructure the account is `redop` and the expected time is 60
+to 75 minutes. Every command the deploy prints, in the box and in the reasons it
+stops, sits alone on its own line under a label that says to run it, so a copied
+line is the whole command. Run from `deploy.ps1`, the box writes Windows paths
+(`keys\id_ed25519`) and the commands in PowerShell form, and the ssh line pastes
+into PowerShell as is. If a redirector's DNS record does not point at it yet, the
+box adds a `DNS` line naming the A record to set.
 
-     Finished  when run.log shows RUN EXITED ok=1 (45-75 min)
-     Log       logs/deploy-<UTC>.log
-    ==============================================================
+A run that stops ends on a red `FAILED` box instead, naming the phase, the reason,
+the exit code, and the log, with the link to open an issue. **Deploy logs, for
+troubleshooting** below shows one.
 
-The example is a defense range. On attack infrastructure the account is `redop`
-and the expected time is 60 to 75 minutes. Every command
-the deploy prints, in the box and in the reasons it stops, sits alone on its own
-line under a label that says to run it, so a copied line is the whole command. Run from
-`deploy.ps1`, the box writes Windows paths (`keys\id_ed25519`) and the commands in
-PowerShell form, and the ssh line pastes into PowerShell as is. If a redirector's
-DNS record does not point at it yet, the box adds a `DNS` line naming the A record
-to set.
-
-A run that stops ends on a `FAILED` box instead:
-
-    ==============================================================
-     FAILED  [2/8] Terraform apply
-    --------------------------------------------------------------
-     Reason    <why it stopped>
-     Exit      <exit code>
-     Log       logs/deploy-<UTC>.log (secrets scrubbed)
-     Report    attach the log to a new issue:
-               https://github.com/devZero-Security/redStackPRO/issues/new/choose
-    ==============================================================
-
-It names the phase, the reason, the exit code, and the log, with the link to open
-an issue.
-
-On a terminal the output is in colour: red rules and wordmark, bold phase lines,
-green `ok` and `DONE`, red `FAILED` and failure reasons, yellow notes and warnings,
-cyan commands. Output to a file or a pipe gets none, and the deploy log is always
-plain text. Set `NO_COLOR` to turn it off.
+On a terminal the output is in colour, as in the images: the red wordmark, red
+rules around the title box and the `FAILED` box, green rules around the `DONE`
+box, bold phase titles with a cyan `[n/N]`, green `ok` and `DONE`, red `FAILED`
+and failure reasons, yellow notes and warnings, and cyan commands and portal
+address (the Windows Terminal default colours in these images draw that cyan as
+blue). Output to a file or a pipe gets none, and the deploy log is always plain
+text, with no colour codes and no wordmark. Set `NO_COLOR` to turn it off.
 
 macOS, Linux, or Git Bash:
 
@@ -312,7 +296,15 @@ Windows PowerShell:
 
 Provisioning runs on the jumpbox in a detached `screen` session and keeps going if
 you disconnect, so the deploy ends while it is still running. Watch it with the ssh
-line from the `DONE` box. Ctrl-C stops the watching, not the build.
+line from the `DONE` box, which runs `rsp-watch` on the jumpbox. In this form it
+pastes into PowerShell or bash alike (the account is `redop` on attack
+infrastructure):
+
+    ssh -i keys/id_ed25519 blueop@<jumpbox> rsp-watch
+
+`rsp-watch` shows `~/provision/run.log` from the top and returns when the run ends:
+exit 0 for `RUN EXITED ok=1`, 1 otherwise. Ctrl-C stops the watching, not the
+build.
 
 `~/provision/run.log` is the condensed view. It gives each stage a heading
 (`Jumpbox pass 1 of 3`, `Waiting for authenticated WinRM`, then
@@ -371,22 +363,32 @@ from the box itself, and `OFFENSE-BRIEFING.md` carries the C2 payload recipe (se
 Every run of `deploy.sh` (and `deploy.ps1`, which just calls it) writes one
 timestamped log to `logs/deploy-<UTC-timestamp>.log` in the export. It holds every
 phase and everything `terraform apply` printed, in full, including what the screen
-condenses. It opens with a header (redStackPRO version, provider, Terraform
-version, your system) that goes to the log only, carries no colour codes, and ends
-on a `result: ok` or `result: FAILED (exit N) in phase ...` line, so a log attached
-to an issue records how the run ended. When the run ends it is scrubbed of
-secrets, private keys, and any `password`, `secret`, or `token` assignment, so it
-is safe to attach to a public issue.
+condenses. It is plain text, with no colour codes, and opens with a header
+(redStackPRO version, provider, Terraform version, your system) that goes to the
+log only. Its last line is `result: ok`, or on a failure
+`result: FAILED (exit N) in phase ...` with the phase the run stopped in, so a log
+attached to an issue records how the run ended. When the run ends it is scrubbed of private keys
+and any `password`, `secret`, or `token` assignment, so it is safe to attach to a
+public issue.
 
 Ansible runs on the jumpbox, detached, and keeps going after the deploy ends, so
-its output is not in this log: it is in `~/provision/run.log` and
-`~/provision/run-full.log` on the jumpbox (see **Following provisioning on the
+its output is not in this log. The provisioning run log is `~/provision/run.log`
+on the jumpbox, with every line in `~/provision/run-full.log` beside it, separate
+from the deploy log on your machine (see **Following provisioning on the
 jumpbox** above).
 
-If a run fails, the `FAILED` box prints the log's path and a link to open an
-issue. The repo ships GitHub issue templates (Deploy failure, Bug report)
-that ask for it: if a deploy fails, or a range comes up wrong, attach the
-newest `logs/deploy-*.log` to the issue.
+A run that fails ends on a `FAILED` box, here an Azure apply that went over the
+vCPU quota of one VM family:
+
+![A deploy that stopped in phase 2 of 8, Terraform apply: the plan line and one created resource, Terraform's error in red (OperationNotAllowed, exceeding the approved standardDASv7Family Cores quota, for module.smk_wks01 in modules/azure/host/main.tf), the red reason line, the teardown --force command for resources an interrupted run left outside the state, then the red FAILED box with the phase, the reason, exit 1, the scrubbed log path, and the link to open a GitHub issue](images/terminal-deploy-failed.png)
+
+Terraform's error block is shown in full above the box. The box names the phase
+that stopped, the reason, the exit code, and the log's path, with the link to open
+an issue. The log from this run ends on
+`result: FAILED (exit 1) in phase [2/8] Terraform apply`. The repo ships GitHub
+issue templates (Deploy failure, Bug report) that ask for the log: if a deploy
+fails, or a range comes up wrong, attach the newest `logs/deploy-*.log` to the
+issue.
 
 ## Redirectors need a real domain
 
@@ -452,14 +454,21 @@ Windows PowerShell:
 
     .\manage.ps1
 
+![The help screen from manage.ps1 with no command, for a GOAD-Light range on Azure: the red redStackPRO wordmark, the MANAGE box with the provider and region, the resource group, a daily auto-stop at 18:00 Eastern Standard Time, and the Azure CLI it needs, then COMMANDS (status, stop, start, teardown with Cannot be undone in yellow, teardown --force), each with what it does on Azure, and EXAMPLES](images/terminal-manage-help.png)
+
 `status`, `start`, and `stop` run through your cloud's CLI (`gcloud`, `aws`, or
 `az`), which has to be installed and logged in; each checks for it first, and exits
-nonzero when the call fails on any instance. Each opens on the same title box as
-the help screen. They act on this range's own instances only, never the whole
-account or project, and on AWS they use the region from `deploy.tfvars`.
+nonzero when the call fails on any instance. Each opens on a title box like the
+top of the help screen, without the wordmark: the command (`STATUS`, `START`, or
+`STOP`), the range name, the provider and region, and the resource group, project,
+or profile. They act on this range's own instances only, never the whole account
+or project, and on AWS they use the region from `deploy.tfvars`.
 
 - `status`: one table for the range, each instance's state and public address,
   with the portal address in the box above it.
+
+  ![manage.ps1 status for the GOAD-Light range on Azure: the STATUS box with the provider and region, the resource group, and the portal URL, then a table of the five VMs (castelblack, jumpbox, kingslanding, winterfell, wks01), all VM running, with a public IP on the jumpbox only](images/terminal-manage-status.png)
+
 - `stop` and `start`: the cost lever between runs. `stop` halts the instances so
   they stop billing for compute (GCP, AWS, and Azure all support this live), and
   `start` brings them back without a redeploy; provisioning is not re-run. Disks
@@ -476,11 +485,21 @@ Proxmox and ESXi exports, which are on the roadmap, offer `teardown` only.
 ### Teardown
 
 `teardown` first shows a `TEARDOWN` box with what it is about to delete (the range,
-provider, region, and resource group, project, or profile), then asks you to type
-the range name, or `yes`. Any other answer deletes nothing. `--yes` skips the
-question, in either order with `--force`. `manage.ps1` asks with Read-Host.
-`manage.sh` asks only on a terminal: without one and without `--yes` it stops and
-deletes nothing, so a script cannot hang on the question.
+provider, region, and resource group, project, or profile) and a red line saying it
+deletes the whole range and cannot be undone, then asks you to type the range name,
+or `yes`. Any other answer deletes nothing. `--yes` skips the question, in either
+order with `--force`. `manage.ps1` asks with Read-Host. `manage.sh` asks only on a
+terminal: without one and without `--yes` it stops and deletes nothing, so a script
+cannot hang on the question.
+
+The destroy then prints as one step, `terraform destroy`, shaped like a deploy
+phase without a number: the plan line, one red `-` line per deleted resource, and
+`ok` with the count destroyed and how long it took, then a green `DONE` box
+(`The range is deleted.`) naming the teardown log, or a red `FAILED` box.
+Everything Terraform printed goes to `logs/teardown-<UTC-timestamp>.log`, and that
+log ends on a `result: ok` or `result: FAILED (exit N)` line.
+
+![manage.ps1 teardown on the GOAD-Light range: the TEARDOWN box with the provider, region, and resource group, the red warning that this deletes the whole range and cannot be undone, the question answered with the range name GOAD-Light, then terraform destroy with its plan line (47 to destroy), the first and last red minus lines with a gap marker for the 34 lines in between, ok 47 destroyed, and the green DONE box, The range is deleted, with the teardown log path](images/terminal-teardown.png)
 
 macOS, Linux, or Git Bash, without the question:
 
@@ -489,12 +508,6 @@ macOS, Linux, or Git Bash, without the question:
 Windows PowerShell, without the question:
 
     .\manage.ps1 teardown --yes
-
-The destroy prints like a deploy phase, with Terraform's output condensed the same
-way (one line per deleted resource), and ends on `ok` with the count destroyed and
-a `DONE` box, or on a `FAILED` box. Everything Terraform printed goes to
-`logs/teardown-<UTC-timestamp>.log`, which the closing box names, and that log
-ends on a `result: ok` or `result: FAILED (exit N)` line.
 
 `teardown --force` is recovery for an interrupted deploy. If you stop `deploy.sh`
 partway (Ctrl-C, a closed terminal), the cloud can hold instances Terraform created
