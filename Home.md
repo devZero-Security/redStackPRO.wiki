@@ -56,7 +56,7 @@ with their solutions, because those are operator validation references.
 
 ## 🧭 Status
 
-Prerelease, with more to come before 1.0. The pipeline works end to end: a
+Prerelease. The pipeline works end to end: a
 topology compiles to Terraform and Ansible, and the export deploys.
 
 - **GCP, AWS, and Azure** are supported and tested end to end, for both target

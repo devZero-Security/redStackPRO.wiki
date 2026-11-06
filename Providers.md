@@ -281,5 +281,5 @@ Kali operator). Those rules sit on the managed host's own firewall entry, not th
 jumpbox's, so they are not in the table above.
 
 **The `none` teamserver.** A `none` teamserver stands up no service. It is a plain
-Debian box for a custom, operator-supplied C2 (OC2, or a C2 kept for the roadmap such
-as Cobalt Strike), so redStackPRO opens no control port for it.
+Debian box for a custom, operator-supplied C2 (OC2, Cobalt Strike, or any C2 you
+bring), so redStackPRO opens no control port for it.
