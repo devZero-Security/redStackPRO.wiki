@@ -528,6 +528,8 @@ phase without a number: the plan line, one red `-` line per deleted resource, an
 Everything Terraform printed goes to `logs/teardown-<UTC-timestamp>.log`, and that
 log ends on a `result: ok` or `result: FAILED (exit N)` line.
 
+![manage.ps1 teardown --yes on a GOAD-Light range: terraform destroy with a plan of 0 to add, 0 to change, 41 to destroy, the def- resources deleted each with its time, ok 41 destroyed in 3m45s, and a green DONE box reading The range is deleted.](images/terminal-teardown.png)
+
 macOS, Linux, or Git Bash, without the question:
 
     bash manage.sh teardown --yes
