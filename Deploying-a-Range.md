@@ -314,6 +314,11 @@ A run that stops ends on a red `FAILED` box instead:
 It names the phase, the reason, the exit code, and the log, with the link to open
 an issue. When Terraform fails, its error block prints in full above the box.
 
+![A real FAILED box on Azure: the deploy stopped at step 1 of 8, preflight, because the resource group def-goad-light-rg already exists. The preflight table shows the VM sizes, the vCPU quota, and the providers all ok, then a FAIL line explains the collision and that apply was not started and nothing was created, with the remedy to set another resource_group or tear down the range that owns it.](images/terminal-deploy-failed.png)
+
+Here the Azure preflight caught a resource group that already exists and stopped
+before apply, so nothing was created. The reason line tells you how to fix it.
+
 On a terminal the output is in colour: the red wordmark, red rules around the
 title box and the `FAILED` box, green rules around the `DONE` box, bold phase
 titles with a cyan `[n/N]`, green `ok` and `DONE`, red `FAILED` and failure
