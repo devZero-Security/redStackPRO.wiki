@@ -214,6 +214,8 @@ On Windows, do not run `bash deploy.sh` at a PowerShell prompt: that `bash` is t
 launcher. WSL (Windows Subsystem for Linux) runs a separate Linux environment with its
 own filesystem, home directory, and credentials, so the deploy would run somewhere your
 SSH key and cloud login are not. `deploy.ps1` finds Git Bash and calls it correctly.
+`deploy.ps1` and `manage.ps1` are unsigned, so PowerShell's execution policy has to
+allow them.
 
 `deploy.sh` applies the Terraform, then provisions from the range's own jumpbox. The
 managed hosts sit on a private subnet nothing else can reach, so provisioning runs from
@@ -241,7 +243,7 @@ with a short result.
 Terraform's output is condensed on screen: the plan line, one line per finished
 resource with its time, name, and kind (`+` created, `~` changed, `-` destroyed),
 an error block in full, and a warning's title. A 47-resource Azure apply prints
-48 lines instead of about 1300. Everything `terraform apply` printed is still in
+48 lines instead of about 1220. Everything `terraform apply` printed is still in
 the deploy log (see **Deploy logs, for troubleshooting** below).
 
     [2/8] Terraform apply .............................. 14:02
@@ -534,12 +536,18 @@ its own state, and you run `manage.sh status` (or `.\manage.ps1 status`) per ran
 from inside its folder. Teardown is likewise per folder.
 
 Give each range a distinct **prefix** (the field next to the topology name on the
-canvas) so its host names stay clear across your folders. The few account-global
-cloud names carry an automatic per-deployment suffix, so concurrent ranges in one
-account or project never collide, whether in one region or several. On Azure the
-resource group is the range. Its default name comes from the prefix and the
-topology name, so two ranges with different names get different groups, and the
-preflight stops an export whose group already exists outside its own state.
+canvas) so its host names stay clear across your folders. On GCP two ranges in one
+project need it: every resource name is built from the prefix and a node id (the
+auto-stop policy is `<prefix>-auto-stop`), with no per-deployment suffix, and
+network and firewall rule names are unique across the whole project, so a second
+range with the same prefix stops at apply on a name already in use, in any region.
+The shipped blueprints all start on `def` (defense) or `off` (offense), so change
+the prefix before the second deploy. On AWS the account-global names (the key pair
+and the auto-stop IAM role and schedule) carry an automatic per-deployment suffix,
+so ranges in one account never collide. On Azure the resource group is the range.
+Its default name comes from the prefix and the topology name, so two ranges with
+different names get different groups, and the preflight stops an export whose group
+already exists outside its own state.
 
 ## Providers
 

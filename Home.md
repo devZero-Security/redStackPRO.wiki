@@ -47,7 +47,7 @@ with their solutions, because those are operator validation references.
 | 3 | **[[Concepts]]** | The canvas, the topology, and the export-only model |
 | 4 | **[[Deploying a Range]]** | The SSH key, the variables, and the deploy flow |
 | 5 | **[[Providers]]** | The GCP, AWS, Azure, Proxmox, and ESXi support matrix |
-| 6 | **[[Labs]]** | The shipped ranges, what each one teaches, and a link to each one's walkthrough (or a note that it has none yet) |
+| 6 | **[[Labs]]** | The shipped ranges and attack blueprints, what each one covers, and each range's walkthrough |
 
 > [!TIP]
 > Driving it from code or your own choice of agent? See **[[Automation and Agents]]**.
@@ -99,5 +99,6 @@ Or from source with Python 3.11+ and Node 24. See [[Getting Started]].
 ## License
 
 MIT. The GOAD range blueprints are derived from
-[GOAD](https://github.com/Orange-Cyberdefense/GOAD) and carry GPLv3. A devZero
-Security LLC project.
+[GOAD](https://github.com/Orange-Cyberdefense/GOAD) and carry GPLv3.
+
+A devZero Security Project.

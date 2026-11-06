@@ -45,17 +45,16 @@ latest version.
 
 Publishing shares within your org, not with the public at large.
 
-### What "your org" means on a shipped instance
+### What "your org" means on an instance
 
-The shipped open source tool has no operator identity or org boundary of its own.
-The running instance trusts the local caller and is single-tenant: on SQLite, or on
-the single-instance Postgres profile, "your org" is everyone who uses that one
+redStackPRO has no operator identity or org boundary of its own. The running
+instance trusts the local caller and is single-tenant: on SQLite, or on the
+single-instance Postgres profile, "your org" is everyone who uses that one
 instance. Anyone reaching that instance sees the published blueprints and can clone
 them. There is no per-operator isolation and no authenticated login separating one
-user's Library from another's on a shipped instance. Per-operator isolation and
-authenticated, multi-tenant access are part of the enterprise edition. If you need
-publishing to be scoped to specific people rather than to whoever can reach the
-instance, do not rely on the shipped build for that boundary.
+user's Library from another's. If you need publishing to be scoped to specific
+people rather than to whoever can reach the instance, do not rely on redStackPRO
+for that boundary.
 
 **Unpublish** moves it back into Your topologies. It has no effect on anyone who
 already cloned it; a clone is an independent copy from the moment it is made.

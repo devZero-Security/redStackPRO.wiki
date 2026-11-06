@@ -66,9 +66,10 @@ at the top of each page before treating a step as proven. goad is validated live
 part by part (its README has the status of each part), and goad-light is generated
 from it; goad-mini is a hand-written coverage page that points into the same series.
 harbor is verified live end to end; goad-wazuh's attack steps follow the validated
-GOAD series, with its detection axis partially verified live. nha and minilab are
-marked as authored from the blueprint and not yet run against a live range;
-dracarys is authored from the upstream lab definition and not fully live verified;
-sccm's live pass is not yet complete.
+GOAD series, with its detection axis partially verified live. nha is marked as
+authored from the blueprint and not yet run against a live range; minilab deploys
+and validates on Azure, and its attack chain is authored from the blueprint and not
+yet run end to end; dracarys is authored from the upstream lab definition and not
+fully live verified; sccm's live pass is not yet complete.
 
 Next: stand one up in [[Deploying a Range]].

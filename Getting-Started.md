@@ -108,8 +108,10 @@ From a source checkout (see Run from source), compile a shipped blueprint from t
 
 The command line defaults to GCP. Pass `--provider aws` or `--provider azure` for
 the other clouds, and `--hostname <your domain>` for a blueprint with a redirector.
-`-o` replaces the folder it writes to, so compile a changed topology into a new
-folder rather than over one you deployed.
+`-o` replaces the folder it writes to, but refuses one that holds
+`terraform/terraform.tfstate` or a key in `keys/`, so a recompile cannot delete a
+deployed range's state and key: pick a new folder, or pass `--force` to replace it
+anyway.
 
 ## What the export contains
 

@@ -41,13 +41,10 @@ person who started it.
 The same loop runs from a shell with `redstackpro validate` and `redstackpro compile`,
 which read a topology and write the export without the API.
 
-## Identity today
+## Identity
 
 The running instance trusts the local caller as a single administrative principal,
-which suits a single-user or self-hosted deployment. Agent identity is a
-first-class part of the model, not an afterthought, so authenticated and scoped
-access can arrive without reshaping the API. That authenticated, multi-tenant
-agentic path is part of the enterprise edition.
+which suits a single-user or self-hosted deployment.
 
 See [[Concepts]] for the topology and the export-only model, and [[Validation]] for
 the findings.

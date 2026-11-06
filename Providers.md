@@ -65,11 +65,11 @@ Notes that differ from GCP and AWS:
   compute billing, and the jumpbox keeps its public IP. `manage.sh` `status`,
   `start`, `stop`, and `teardown --force` need the Azure CLI installed and
   logged in; `teardown --force` deletes the whole resource group.
-- **No poisoning techniques.** Like GCP and AWS, Azure's software-defined
-  network drops L2 broadcast and multicast, so `llmnr_poisoning`,
-  `nbtns_poisoning`, `responder`, `ntlm_relay`, and `ldap_signing_off` are
-  offered only on Proxmox and ESXi, where the range sits on a real bridge or
-  vSwitch.
+- **No poisoning or relay path.** Like GCP and AWS, Azure's software-defined
+  network drops L2 broadcast and multicast, which name-resolution poisoning and
+  the relay path need, so `llmnr_poisoning`, `nbtns_poisoning`, `responder`,
+  `ntlm_relay`, and `ldap_signing_off` are not planted on any of the three: the
+  canvas greys them out and the compiler skips them.
 - **Windows client licensing.** Windows 10 and 11 hosts boot Microsoft's client
   images, which Microsoft licenses on Azure only for customers with a
   qualifying license. redStackPRO does not set `license_type`, so eligibility is
@@ -84,9 +84,11 @@ set up.
 ## Windows workstations
 
 A new workstation (`wks`) defaults to Windows 11: the canvas seeds `windows_11`,
-and a workstation with no `os` compiles to it. A domain controller or server with
-no `os` is Windows Server 2022. The shipped blueprints' former Windows 10
-workstations are now Windows 11.
+and a workstation with no `os` compiles to it. A domain controller or a plain
+server dropped from the palette, or one with no `os`, is Windows Server 2022; the
+SQL Server, Web Server, File Server, and AD CS Server presets start as Windows
+Server 2019. The shipped blueprints' former Windows 10 workstations are now
+Windows 11.
 
 What a Windows 10 or 11 host boots depends on the provider:
 
@@ -113,9 +115,9 @@ and AWS workstations, which boot Windows Server 2022, are unchanged.
 
 ## On the roadmap
 
-- **Proxmox** and **ESXi** cannot allocate a public address on their own, so
-  redirector reachability there depends on a network redStackPRO does not
-  control.
+- **Proxmox** and **ESXi** are on the roadmap and not yet supported. Neither
+  can allocate a public address on its own, so redirector reachability there
+  depends on a network redStackPRO does not control.
 
 ## AWS quotas and regional planning
 
