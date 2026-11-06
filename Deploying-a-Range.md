@@ -249,20 +249,22 @@ with a short result. A yellow `note` line reports something the deploy did for y
 such as filling an empty `ssh_public_key` from the key in `keys/`, or, from
 `deploy.ps1`, setting a key in `keys\` to you only (see **Make an SSH key**).
 
+![The opening of a GOAD-Light deploy on Azure in PowerShell: the redStackPRO wordmark, a DEPLOY GOAD-Light title box, the preflight reporting 4 VMs on Standard_D2as_v7 at 8 of 10 vCPU, and the Terraform apply plan of 41 resources with the first ones created.](images/terminal-deploy-hero.png)
+
 Terraform's output is condensed on screen: the plan line, then one line per
 finished resource with its mark (`+` created, `~` changed, `-` destroyed), how long
 it took, its name, and its kind; an error block in full; and a warning's title. A
-47-resource Azure apply prints 48 lines on screen (the plan line and one per
-resource), where Terraform printed about 1270. Shortened:
+41-resource Azure apply prints 42 lines on screen (the plan line and one per
+resource), where Terraform printed about 1120. Shortened:
 
-    [2/8] Terraform apply .............................. 12:37
-          plan  47 to add, 0 to change, 0 to destroy
+    [2/8] Terraform apply .............................. 09:51
+          plan  41 to add, 0 to change, 0 to destroy
           +     0s  lab (password)
           ...
-          +   2m4s  smk-wks01 (windows virtual machine)
+          +   1m3s  def-kingslanding (windows virtual machine)
           ...
-          +  2m45s  smk-wks01/redstackpro-winrm (virtual machine extension)
-          ok  47 resources in 5m58s
+          +    2m4s  def-kingslanding/redstackpro-winrm (virtual machine extension)
+          ok  41 resources in 4m44s
 
 Everything `terraform apply` printed is still in the deploy log (see **Deploy
 logs, for troubleshooting** below).
@@ -283,6 +285,8 @@ A run that gets through ends on a green `DONE` box:
      Finished  when run.log shows RUN EXITED ok=1 (45-75 min)
      Log       logs/deploy-<UTC>.log
     ==============================================================
+
+![The end of the same GOAD-Light deploy: steps 3 to 8 each finish ok, from filling the inventory to launching provisioning on the jumpbox, then a green DONE box with the portal URL, the terraform output command for the logins, the one-line ssh command that runs rsp-watch to follow provisioning, and that the run is finished when run.log shows RUN EXITED ok=1.](images/terminal-deploy-done.png)
 
 The box gives the portal address, the command that prints the portal logins, the
 ssh line that watches provisioning (see **Following provisioning on the jumpbox**
@@ -480,6 +484,8 @@ Windows PowerShell:
 
     .\manage.ps1
 
+![The manage.ps1 help screen for a GOAD-Light range: a MANAGE GOAD-Light box with the provider, region, resource group, and auto-stop schedule, then the status, stop, start, and teardown commands with what each does on Azure, and two examples.](images/terminal-manage-help.png)
+
 `status`, `start`, and `stop` run through your cloud's CLI (`gcloud`, `aws`, or
 `az`), which has to be installed and logged in; each checks for it first, and exits
 nonzero when the call fails on any instance. Each opens on a title box like the
@@ -500,6 +506,8 @@ or project, and on AWS they use the region from `deploy.tfvars`.
 - `teardown`: deletes the whole range with `terraform destroy`. It cannot be
   undone, so it asks first (see below).
 - `teardown --force`: recovery for an interrupted deploy (see below).
+
+![manage.ps1 status for a GOAD-Light range on Azure: a STATUS GOAD-Light box with the provider, resource group, and portal URL, then a table of the four VMs (def-castelblack, def-jumpbox, def-kingslanding, def-winterfell), each VM running, with the jumpbox's public address.](images/terminal-manage-status.png)
 
 Proxmox and ESXi exports, which are on the roadmap, offer `teardown` only.
 
