@@ -33,9 +33,10 @@ re-checking.
 - Kali: a Kali operator needs a one-time Marketplace subscription on the account. It
   covers every region. redStackPRO touches no account, so you subscribe once yourself.
 - Concurrent ranges: give each a distinct prefix so its host names stay
-  distinguishable. Account-global names (the key pair and the auto-stop IAM role)
-  carry an automatic per-deployment suffix, so ranges in one account never collide,
-  in the same region or across regions.
+  distinguishable. The names that must be unique in the account or region (the key
+  pair and the auto-stop IAM role and schedule) carry an automatic per-deployment
+  suffix, so ranges in one account never collide, in the same region or across
+  regions.
 
 See [[Providers]] for the quota table and the increase commands.
 
