@@ -10,6 +10,32 @@ A `fronts` edge puts a redirector in front of a teamserver. One redirector can f
 several teamservers, each reached on its own URI path, so the operator picks a backend
 without changing the name.
 
+### Adding another URI path
+
+Each `fronts` edge is one backend on one path. To add a second path, draw a second
+`fronts` edge from the redirector to a *different* backend and give it its own
+`uri_prefix`. The redirector proxies requests under each prefix to the host that edge
+points at.
+
+Two rules decide whether it compiles:
+
+- **FRT002**: two upstreams behind one redirector cannot share a prefix. The first
+  rewrite rule matches and the second never fires.
+- **FRT001**: every `fronts` edge into the same teamserver has to agree on its prefix
+  and gating header, so one teamserver cannot be given a second prefix on the same
+  redirector. A rollover pool serves one C2 profile, and a beacon that worked through
+  one path and got the cover site through another would be a miserable thing to debug.
+
+So a second URI prefix means a second backend, not a second path to the one you
+already have.
+
+The redirector proxies; it does not serve files from disk. Putting a payload behind
+its own path means fronting whatever host serves that payload, which for most C2s is
+the teamserver already sitting behind the existing prefix.
+
+`sudo rsp-check` on the redirector prints the payload call for every fronted upstream,
+so read the domain, prefix and header off the deployed range rather than assuming them.
+
 ## Gating: beacon versus scanner
 
 A request missing the validation header or the URI prefix is served the cover page

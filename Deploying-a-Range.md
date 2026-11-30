@@ -191,6 +191,33 @@ A defensive range ignores all of this: `operators`, `access_mode`, and the rest
 are attack-infrastructure-only fields, and a defense range keeps the plain
 public portal.
 
+### Attaching your own machine to the range network
+
+A VPN access mode is not only for teammates. A handle in `operators` can stand
+for a machine rather than a person, which is how you put a build box, a laptop,
+or a Mac carrying tooling you would rather not install on the Kali operator onto
+the range network.
+
+The portal is not the mechanism. Guacamole is the browser path *into* range
+hosts; it does not reach back out to a machine of yours.
+
+Give the machine its own handle and deploy with `access_mode` set to `wireguard`
+or `openvpn`, or add it to a jumpbox that is already running:
+
+    sudo rsp-operator add buildbox
+
+Then fetch that handle's client config and import it on the machine:
+
+    scp -i keys/id_ed25519 redop@<jumpbox-ip>:/opt/redstackpro/vpn/buildbox.conf .
+
+Once the tunnel is up, the machine sits on the range network: it reaches range
+hosts at their private addresses, and range hosts reach it. That is what makes it
+usable as a build or staging box rather than one more portal login.
+
+Give each machine a handle of its own rather than sharing one with a person. The
+credential is per handle, so a shared one cannot be revoked for the machine
+without cutting off the operator too.
+
 ## Terraform state
 
 The generated `terraform/versions.tf` has a `terraform` block (`required_version` and
