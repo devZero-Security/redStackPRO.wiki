@@ -12,9 +12,8 @@ do either for you (see [[Concepts]], the export is the boundary):
 
 This page covers GCP, AWS, and Azure, the three providers tested end to end.
 Proxmox and ESXi are on the roadmap, not yet supported; see [[Providers]] for
-their status. Quota planning for AWS and GCP (Elastic IPs, vCPUs, the GCP
-`CPUS_ALL_REGIONS` cap) is covered there too. Azure's sizes and quotas are
-covered on this page, because the Azure deploy checks them before it applies.
+their status. Every provider's quotas now sit together in the reference manual,
+linked below.
 
 
 ## What your machine needs
