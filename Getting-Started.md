@@ -93,12 +93,12 @@ Five minutes from an empty canvas to a zip you can deploy.
 attack infrastructure. The switch is top left, beside the wordmark, and it only
 changes which parts the palette offers you.
 
-![The canvas toolbar: the redStackPRO wordmark, the Offense and Defense mode switch with Offense selected, an Unsaved topology dropdown, the Library, New and Duplicate buttons, the topology name field reading Untitled, a prefix field set to off, and the cloud provider selector showing GCP.](images/canvas-toolbar.png)
+![The canvas toolbar in two rows. The top row has the redStackPRO wordmark with v0.10.0 beneath it, the Offense and Defense mode switch with Offense selected, an Unsaved topology dropdown, the Library, New and Duplicate buttons, the topology name field reading Untitled, a prefix field set to off, the cloud provider selector showing GCP, then 0 errors, 0 warnings, 0 info, Not saved and Save. The second row has Undo, Redo, Load blueprint and Tidy.](images/canvas-toolbar.png)
 
 **2. Choose your cloud** in the provider selector on the right of that toolbar.
 GCP, AWS or Azure. You can change it later; the topology is not tied to one.
 
-**3. Load a blueprint** from the top of the palette on the left. In Defense the
+**3. Load a blueprint.** Either press **Load blueprint** in the toolbar, or pick one from the top of the palette on the left. In Defense the
 GOAD group holds eight labs; **GOAD-Light** is the usual starting point, at three
 machines. In Offense, start with **redStack**.
 
