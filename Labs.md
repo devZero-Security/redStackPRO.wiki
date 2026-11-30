@@ -1,8 +1,18 @@
 <!-- markdownlint-disable MD041 -->
 
-redStackPRO ships several ranges as blueprints. Load one with **Load blueprint** (in
-Defense mode), unlock and edit it, save your copy, compile, and deploy. Each lab ships with its solution, because the solutions are operator
-validation references, not answer keys to hide.
+Pick a lab, load it in **Defense** mode with **Load blueprint**, unlock it if you
+want to change anything, then compile and deploy. [[Getting Started]] walks the
+whole sequence.
+
+**If you are not sure which to take:** **GOAD-Light** is the usual first range at
+three machines, and **GOAD-Mini** is smaller still at one. Take **Harbor** if you
+want a corporate forest with no Game of Thrones theming, and **GOAD-Wazuh** if you
+are working on detection rather than attack.
+
+Every lab ships with its walkthrough, because these are operator validation
+references rather than answer keys to hide. Check the status line at the top of a
+walkthrough before treating a step as proven; not all of them have been run against
+a live deploy. See **[Solutions](#solutions)** below.
 
 ## The GOAD family
 

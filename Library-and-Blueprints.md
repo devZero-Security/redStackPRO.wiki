@@ -1,86 +1,69 @@
 <!-- markdownlint-disable MD041 -->
 
-redStackPRO has two kinds of starting point, and both are **blueprints**: shipped
-blueprints you load from the canvas, and published blueprints in your **Library**,
-where your own saved topologies live and where you can offer one as a blueprint for
-your team to clone. A blueprint is a starting point you clone into your own private
-**topology**; only the owner of a published blueprint can edit it. This page is the
-one place that explains what
-each button actually does.
+A **blueprint** is a starting point you clone. A **topology** is your own private
+copy of one. Everything on this page is about moving between those two.
 
-## Shipped blueprints
+The **Library** is where your saved topologies live, and where blueprints your
+team has published show up. Open it from the toolbar. On a fresh instance both
+halves are empty, and it tells you so:
 
-The **Load blueprint** button, and the Defense blueprints (GOAD family) and Offense
-blueprints in the palette, open a shipped starting point, not something stored in
-your account.
+![The Library dialog with two sections. Your topologies reads: your private saved topologies, publish one to offer it as a blueprint others can clone, delete removes it and all its revisions; then nothing saved yet, use Load blueprint in the toolbar to start from a shipped blueprint, or build one and Save it. Blueprints reads: published starters to clone, a clone is a private copy you own, the blueprint itself stays read only; then no blueprints yet, shipped starting points are under Load blueprint in the toolbar.](images/canvas-library.png)
 
-- **Defense blueprints**, GOAD and the rest, load **locked**. Everything you
-  can normally do, drag, connect, delete, resize, edit in the inspector, is disabled
-  so the baseline stays intact while you explore it. Click **Unlock to edit** when
-  you are ready to customize.
-- **Offense blueprints** load already editable, since they are meant as a
-  base to grow from rather than a fixed reference range.
+Shipped starting points are **not** in the Library. They are under **Load
+blueprint** in the toolbar and in the palette. The Library fills up only as you
+and your team save and publish your own.
 
-Either way, loading a blueprint never touches the shipped file. It only opens an
-unsaved draft in the canvas. Press **Save** and you get a brand new, fully private
-topology of your own: the blueprint stays exactly as shipped, ready for the next
-person to load fresh. Once you have saved once, **Duplicate** makes another private
-copy with no link back to the original.
+## Start from a shipped blueprint
 
-## Saving
+Press **Load blueprint**, or pick one from the top of the palette.
 
-**Save** stores your current topology privately in your account. It appears under
-**Your topologies** in the Library, you own it, and it stays fully editable. Saving
-again on the same topology adds a new version; the version number is shown next to
-its name.
+- **Defense blueprints** (the GOAD family) open **locked**. Dragging, connecting,
+  deleting, resizing and editing are all disabled so you cannot damage the
+  baseline while you read it. Press **Unlock to edit** when you want to change it.
+- **Offense blueprints** open editable, because they are meant to be grown from
+  rather than studied.
 
-## Publishing (blueprints)
+Loading never touches the shipped file. You get an unsaved draft. Press **Save**
+and it becomes a private topology of your own, while the blueprint stays exactly
+as shipped for the next person.
 
-**Publish**, from the Library's **Your topologies** list, offers one of your own
-saved topologies as a **blueprint** that anyone on your org can clone into their
-own private copy. It is not copied: the topology moves out of Your topologies into
-the Library's **Blueprints** list, and it stays yours to edit. A clone gets the
-version that was current when you published; publishing again releases your
-latest version.
+## Save your own
 
-Publishing shares within your org, not with the public at large.
+**Save** stores the topology privately in your account, under **Your topologies**
+in the Library. You own it and it stays editable. Saving again adds a version,
+and the version number shows beside the name.
 
-### What "your org" means on an instance
+**Duplicate** makes another private copy with no link back to the original.
 
-redStackPRO has no operator identity or org boundary of its own. The running
-instance trusts the local caller and is single-tenant: on SQLite, or on the
-single-instance Postgres profile, "your org" is everyone who uses that one
-instance. Anyone reaching that instance sees the published blueprints and can clone
-them. There is no per-operator isolation and no authenticated login separating one
-user's Library from another's. If you need publishing to be scoped to specific
-people rather than to whoever can reach the instance, do not rely on redStackPRO
-for that boundary.
+## Publish one for your team
 
-**Unpublish** moves it back into Your topologies. It has no effect on anyone who
-already cloned it; a clone is an independent copy from the moment it is made.
+From **Your topologies** in the Library, press **Publish**. The topology moves
+into the Library's **Blueprints** list, where anyone can clone it. It is not
+copied and it stays yours to edit. A clone takes the version that was current
+when you published; publishing again releases your latest.
 
-## Cloning
+**Unpublish** moves it back. It has no effect on anyone who already cloned it,
+because a clone is independent from the moment it is made.
 
-**Use this**, on any blueprint in the Library, always makes a new **private** copy
-that you own and can edit. This is true whether the blueprint is one a teammate
-published or your own: cloning never lets you edit the shared blueprint directly,
-only your own copy of it.
+## Clone someone else's
 
-## The mental model
+Press **Use this** on any blueprint in the Library. You always get a new private
+copy that you own. That is true of your own published blueprints too: cloning
+never edits the shared blueprint, only your copy of it.
 
-    Save (private)  ->  Publish (share as a blueprint)  ->  others Clone (their own private copy)
+    Save (private)  ->  Publish (shared starting point)  ->  Clone (their own private copy)
 
-Saving keeps a topology to yourself. Publishing turns it into a shared starting
-point without giving anyone write access to it. Cloning is how someone else turns
-that starting point into something they own and can change.
+## Before you publish, know what "your team" means
 
-## The Library starts empty
+redStackPRO has no login, no operator identity and no org boundary of its own.
+The running instance trusts whoever reaches it and is single-tenant. On SQLite,
+or on the single-instance Postgres profile, "your team" is everyone who can reach
+that instance: they see published blueprints and can clone them. There is no
+per-operator isolation separating one person's Library from another's.
 
-By default the Library has no seeded starter blueprint. It fills up only as people
-save their own topologies and publish some of them for the team. redStack (the
-recommended attack infrastructure stack) is available as an **Offense blueprint** in
-the palette, the same way GOAD is available as a Defense blueprint: load it from
-**Load blueprint**, it is not a seeded blueprint waiting in the Library.
+If publishing needs to be scoped to particular people, do not rely on
+redStackPRO for that boundary. Put the instance somewhere only those people can
+reach.
 
-See [[Concepts]] for how blueprints and topologies fit into the rest of the schema,
-and [[Getting Started]] for loading your first blueprint.
+See [[Concepts]] for how blueprints and topologies sit in the rest of the model,
+and [[Getting Started]] for loading your first one.

@@ -1,76 +1,57 @@
 <!-- markdownlint-disable MD041 -->
 
-Validation lives in the topology layer, not the compiler. A teamserver no redirector
-fronts, a host in a no-egress subnet that still needs packages, a host with no
-management path:
-these light up live in the canvas, and the compiler refuses to run on an invalid
-topology.
+The canvas validates as you work. Findings appear in the bar along the bottom,
+and the counts sit in the toolbar beside the provider selector. The compiler
+refuses to run while any error is present, so the Export panel will not give you
+a download until they are gone.
 
-Every finding carries a machine-readable code and prose written for a person. The code
-lets tooling react; the prose says what to do.
+## Fix a finding
 
-Each finding is an error, a warning, or info. The compiler refuses to run on any
-error. A warning does not block the export, but is worth reading before you deploy.
-An info finding is a notice that never blocks an export: the export is fine, it may
-just not be what you expect, for example `CAP005`, a Windows 10 or 11 host on GCP or
-AWS, which boots Windows Server 2022 there. The canvas counts and lists info
-findings apart from warnings. A finding about one field is
-shown next to that field in the Inspector, and a finding about the whole topology
-opens Topology settings (the Inspector with nothing selected).
+**1. Read the counts** in the toolbar: errors, warnings, info.
 
-## Findings
+**2. Read the finding** in the bar at the bottom. Each one names the code, the
+object it is about, what is wrong, and what to do. The second line is the remedy.
 
-The families you meet most often are below. The full list, with the text for every code, is in [docs/validation.md](https://github.com/devZero-Security/redStackPRO/blob/main/docs/validation.md). The other families cover naming (NAM), networks and segments (NET), domains (DOM), referential integrity (REF), cardinality (CAR), provider capability (CAP), the range model (RNG), trusts (TRU), access rights (ACL), services (SVC), hardening (HRD), the jumpbox (JMP), auto-stop (STP), VPN access (VPN), peering (PEER), endpoint kinds (END), collectors (LOG), and fronting (FRT).
+**3. Go to the thing it names.** A finding about one field is shown beside that
+field in the Inspector. A finding about the whole topology opens Topology
+settings, which is the Inspector with nothing selected.
 
-### Schema (SCH)
+**4. Fix it and watch the count drop.** Validation reruns on every change.
 
-- `SCH001` (error): a value the topology schema rejects, such as a malformed CIDR,
-  address, prefix, URI prefix, or header name, or an unknown option. A value like
-  that used to compile and then fail in Terraform or Ansible; now it stops the
-  export with a message that names the field and gives an example, and the
-  Inspector marks the field.
+## What the three severities mean
 
-### Redirectors (RDR)
+- **Error** blocks the export. The compiler will not run.
+- **Warning** does not block anything, but is worth reading before you deploy.
+- **Info** is a notice. The export is fine, it may just not be what you expected.
+  `CAP005` is the common one: a Windows 10 or 11 host boots Windows Server 2022
+  on GCP and AWS, because those clouds offer no client Windows.
 
-- `RDR001` (error): a redirector has no domain, or its domain is still a placeholder.
-  A domain has to be registered and pointed at the box by hand. Supply one you control.
-- `RDR002` (warning): `decoy_video` is on but no `decoy_asset_pack` is set, so the hero
-  falls back to a still. The page is fine; the warning stops the setting from looking
-  applied when it is not.
+## The ones you will actually hit
 
-### Management path (MGT)
+- **`RDR001`** a redirector has no domain, or its domain is still a placeholder.
+  Shipped examples with a redirector arrive one field short on purpose. Supply a
+  domain you control. A hostname containing `example`, `change-me`, `changeme` or
+  `your-domain` counts as a placeholder and still raises it.
+- **`SCH001`** a value the schema rejects: a malformed CIDR, address, prefix, URI
+  prefix or header name. The message names the field and gives an example.
+- **`MGT001`** a host nothing manages and nothing can reach. Offense only; a
+  defense range's hosts sit on an isolated lab subnet and are exempt.
+- **`EXP002`** a teamserver, collector or operator holding a public address.
+  Public addresses belong on redirectors and jumpboxes.
+- **`EXP003`** a host in a segment with `egress: none` that still needs a package.
+  Nothing installs offline.
+- **`FRT001` and `FRT002`** two redirector paths that cannot both work. See
+  [[Redirectors and Cover Stories]].
 
-Keeps every managed host reachable. Offense topologies only; a defense range's
-jumpbox and hosts sit on an isolated lab subnet and are exempt.
+## Compiling a shipped example from the command line
 
-- `MGT001` (error): a host has no management path. Nothing manages its segment or
-  network, and it is not directly reachable. The jumpbox, and any host that already
-  holds a public address, are exempt.
-
-### Exposure (EXP)
-
-Exposure is a ceiling: a host cannot be more reachable than its segment allows.
-
-- `EXP001` (error): a jumpbox or redirector with no public address, because its segment
-  forbids one or its own `public_address` is false.
-- `EXP002` (error): a teamserver, collector, or operator holding a public address.
-  Public addresses belong only on redirectors and jumpboxes.
-- `EXP003` (error): a host in a segment with `egress: none` that still needs a package
-  installed. Nothing installs offline.
-- `EXP005` (error): a host asking for a public address in a segment whose exposure
-  permits none, which would read as exposed and deploy as unreachable.
-
-### Boot and ordering
-
-- `ORD001` (error): a cycle in the play order derived from the edges. It means the
-  topology is wrong, not the ordering logic.
-
-## Compiling a shipped example
-
-Shipped examples that carry a redirector arrive one field short on purpose (see
-`RDR001`). Pass a domain you control:
+A blueprint with a redirector needs a domain, same as in the canvas:
 
     redstackpro compile <blueprint> --hostname <your domain> -o export
 
-Use a domain you registered. A hostname containing `example`, `change-me`,
-`changeme`, or `your-domain` is treated as a placeholder and still raises `RDR001`.
+## Every code
+
+This page covers the families you meet. The full list, with the exact text of
+every code and the families this page does not mention, is in the reference
+manual: [docs/validation.md](https://github.com/devZero-Security/redStackPRO/blob/main/docs/validation.md).
+

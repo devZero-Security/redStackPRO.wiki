@@ -96,6 +96,21 @@ Or from source with Python 3.11+ and Node 24. See [[Getting Started]].
 
 ---
 
+## The reference manual
+
+This wiki is the operator guide: how to do things, in order, with the screens you
+will be looking at. When you want the whole picture of something rather than the
+steps, the manual in the repo carries the full detail.
+
+| | |
+| --- | --- |
+| [docs/architecture.md](https://github.com/devZero-Security/redStackPRO/blob/main/docs/architecture.md) | How the pipeline fits together |
+| [docs/schema.md](https://github.com/devZero-Security/redStackPRO/blob/main/docs/schema.md) | The topology document, field by field |
+| [docs/validation.md](https://github.com/devZero-Security/redStackPRO/blob/main/docs/validation.md) | Every finding code and its exact text |
+| [docs/cloud-prerequisites.md](https://github.com/devZero-Security/redStackPRO/blob/main/docs/cloud-prerequisites.md) | Permissions, quotas, resource providers, sizes |
+
+---
+
 ## License
 
 MIT. The GOAD range blueprints are derived from
