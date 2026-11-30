@@ -1,5 +1,3 @@
-# Getting Started
-
 ## Before you begin
 
 These are separate from redStackPRO itself; redStackPRO only generates the files

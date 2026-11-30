@@ -1,5 +1,3 @@
-# Concepts
-
 ## Canvas and topology
 
 The **canvas** is the surface you work on. The **topology** is what you build on it:

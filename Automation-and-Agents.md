@@ -1,5 +1,3 @@
-# Automation and Agents
-
 redStackPRO is operated by a human on the canvas, and it is also legible to agents.
 Composing a topology, validating it, and compiling it to a runnable export are all
 available over a documented API and a command line, and a topology is plain JSON

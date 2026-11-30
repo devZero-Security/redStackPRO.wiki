@@ -1,5 +1,3 @@
-# Deploying a Range
-
 You deploy the export from your own machine, under your own credentials. redStackPRO
 is not in the loop once you press Download.
 

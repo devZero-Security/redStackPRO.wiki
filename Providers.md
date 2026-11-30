@@ -1,5 +1,3 @@
-# Providers
-
 Node kinds declare what they need (compute, a public address, a Windows or Linux
 image, outbound routing). Providers declare what they can do. When a topology asks
 for something the target cannot deliver, the canvas raises an error at design time

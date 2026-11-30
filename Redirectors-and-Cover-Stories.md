@@ -1,5 +1,3 @@
-# Redirectors and Cover Stories
-
 A redirector is the front door of the attack side. It answers to the internet on a
 domain you own, decides what reaches the teamserver, and shows everyone else a cover
 site.
@@ -12,29 +10,59 @@ without changing the name.
 
 ### Adding another URI path
 
-Each `fronts` edge is one backend on one path. To add a second path, draw a second
-`fronts` edge from the redirector to a *different* backend and give it its own
-`uri_prefix`. The redirector proxies requests under each prefix to the host that edge
-points at.
+Every path a redirector answers on is one `fronts` edge to one backend. Adding a
+second path is adding a second edge, and it is done entirely in the Inspector.
 
-Two rules decide whether it compiles:
+**1. Click the redirector on the canvas.** The Inspector opens on the right. Scroll
+to the bottom, to **CONNECTIONS**.
 
-- **FRT002**: two upstreams behind one redirector cannot share a prefix. The first
-  rewrite rule matches and the second never fires.
-- **FRT001**: every `fronts` edge into the same teamserver has to agree on its prefix
-  and gating header, so one teamserver cannot be given a second prefix on the same
-  redirector. A rollover pool serves one C2 profile, and a beacon that worked through
-  one path and got the cover site through another would be a miserable thing to debug.
+![The CONNECTIONS section of the Inspector for an Apache redirector. Three URIs rows list the teamservers it fronts, each with its path on the right: off-myth-ts01 on /api/v1, off-sliv-ts01 on /cdn/assets, off-adpx-ts01 on /updates. A logs_to row points at off-open-log01. Below them a connect to dropdown, an auto role dropdown, and an Add button.](images/canvas-connections.png)
 
-So a second URI prefix means a second backend, not a second path to the one you
-already have.
+Each **URIs** row is one path this redirector serves, with the path itself on the
+right. The redStack blueprint above already fronts three teamservers on three paths.
 
-The redirector proxies; it does not serve files from disk. Putting a payload behind
-its own path means fronting whatever host serves that payload, which for most C2s is
-the teamserver already sitting behind the existing prefix.
+**2. Pick the backend in `connect to...`, leave the role on `auto role`, and press
+Add.** The role resolves to `URIs` on its own when you connect a redirector to a
+teamserver, so you rarely have to set it. A new row appears with a default path.
 
-`sudo rsp-check` on the redirector prints the payload call for every fronted upstream,
-so read the domain, prefix and header off the deployed range rather than assuming them.
+**3. Click the new row to open the edge, and set `uri_prefix`.**
+
+![The Inspector showing a URIs edge from apache-rd01 to sliv-ts01. The role is URIs, uri_prefix is /cdn/assets with a Randomise URI button under it, protocol is https, listen_port 443 and upstream_port 443, and a Delete edge button at the bottom.](images/canvas-uri-prefix.png)
+
+**Randomise URI** draws a path from the redirector's cover profile, so a CDN cover
+gets a CDN-shaped path rather than something that reads as C2. `protocol`,
+`listen_port` and `upstream_port` are already filled; leave them unless the backend
+listens somewhere unusual.
+
+**4. Export.** The new path is live on the next deploy.
+
+#### What will not work, and why
+
+- **A second path to a teamserver you already front.** Every `fronts` edge into one
+  teamserver has to agree on its prefix and gating header (**FRT001**). A rollover
+  pool serves one C2 profile, so a beacon that worked through one path and got the
+  cover site through another would be a miserable thing to debug. A second path means
+  a second backend.
+- **Two backends on the same path** (**FRT002**). The first rewrite rule matches and
+  the second never fires, so the compiler refuses it. Give each its own prefix.
+
+#### Hosting a payload on its own path
+
+The redirector proxies; it does not serve files from disk. So a payload path means
+fronting whatever host serves the payload. For most C2s that is the teamserver
+already behind your existing prefix, which FRT001 will not let you add twice, so
+either serve the payload under the prefix you have or put it on its own host and
+front that.
+
+After a deploy, `sudo rsp-check` on the redirector prints the full payload call for
+every fronted upstream, so read the domain, prefix and header off the range rather
+than assuming them.
+
+> Looking to reach a machine of your own, such as a build box or a Mac, from inside
+> the range? That is not a redirector path. A redirector is the inbound front door
+> for beacons. Put your own machine on the range network with the VPN access mode
+> instead, covered in [[Deploying a Range]] under "Attaching your own machine to the
+> range network".
 
 ## Gating: beacon versus scanner
 
