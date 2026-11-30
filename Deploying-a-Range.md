@@ -1,3 +1,5 @@
+<!-- markdownlint-disable MD041 -->
+
 You deploy the export from your own machine, under your own credentials. redStackPRO
 is not in the loop once you press Download.
 
@@ -192,9 +194,10 @@ public portal.
 ### Attaching your own machine to the range network
 
 A VPN access mode is not only for teammates. A handle in `operators` can stand
-for a machine rather than a person, which is how you put a build box, a laptop,
-or a Mac carrying tooling you would rather not install on the Kali operator onto
-the range network.
+for a machine rather than a person, which is how you put a box of your own onto
+the range network: a build machine, a laptop, or anything carrying tooling you
+would rather not install on the Kali operator. Windows, Linux and macOS all work
+the same way here, since this is a WireGuard or OpenVPN client and nothing more.
 
 The portal is not the mechanism. Guacamole is the browser path *into* range
 hosts; it does not reach back out to a machine of yours.

@@ -1,3 +1,5 @@
+<!-- markdownlint-disable MD041 -->
+
 **Do I need anything installed first?**
 Yes, and these are separate from redStackPRO: Terraform, Python 3.8 or newer, the
 AWS CLI, the gcloud CLI, or the Azure CLI (whichever cloud you target), and a cloud

@@ -1,3 +1,5 @@
+<!-- markdownlint-disable MD041 -->
+
 A redirector is the front door of the attack side. It answers to the internet on a
 domain you own, decides what reaches the teamserver, and shows everyone else a cover
 site.
@@ -58,11 +60,12 @@ After a deploy, `sudo rsp-check` on the redirector prints the full payload call 
 every fronted upstream, so read the domain, prefix and header off the range rather
 than assuming them.
 
-> Looking to reach a machine of your own, such as a build box or a Mac, from inside
-> the range? That is not a redirector path. A redirector is the inbound front door
+> Trying to reach a machine of your own from inside the range, such as a build box
+> or a laptop? That is not a redirector path. A redirector is the inbound front door
 > for beacons. Put your own machine on the range network with the VPN access mode
 > instead, covered in [[Deploying a Range]] under "Attaching your own machine to the
-> range network".
+> range network". It works the same whether that machine runs Windows, Linux or
+> macOS.
 
 ## Gating: beacon versus scanner
 

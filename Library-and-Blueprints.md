@@ -1,3 +1,5 @@
+<!-- markdownlint-disable MD041 -->
+
 redStackPRO has two kinds of starting point, and both are **blueprints**: shipped
 blueprints you load from the canvas, and published blueprints in your **Library**,
 where your own saved topologies live and where you can offer one as a blueprint for

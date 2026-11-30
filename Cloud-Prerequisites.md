@@ -1,3 +1,5 @@
+<!-- markdownlint-disable MD041 -->
+
 Two things have to be true before you run `deploy.sh`, and redStackPRO cannot
 do either for you (see [[Concepts]], the export is the boundary):
 

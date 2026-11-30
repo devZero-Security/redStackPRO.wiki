@@ -1,3 +1,5 @@
+<!-- markdownlint-disable MD041 -->
+
 Validation lives in the topology layer, not the compiler. A teamserver no redirector
 fronts, a host in a no-egress subnet that still needs packages, a host with no
 management path:

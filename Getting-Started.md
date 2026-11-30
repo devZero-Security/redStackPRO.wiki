@@ -1,3 +1,5 @@
+<!-- markdownlint-disable MD041 -->
+
 ## Before you begin
 
 These are separate from redStackPRO itself; redStackPRO only generates the files
@@ -85,18 +87,48 @@ dev server at it:
 
 ## Your first topology
 
-1. Open the canvas, pick **Defense** in the mode switch at the top, and click **Load blueprint**. Choose **GOAD-Light** (or, in **Offense**, a stack such as **redStack**).
-2. Choose your cloud in the toolbar provider selector (GCP, AWS, or Azure).
-3. Edit it if you want. A shipped lab opens read-only so the baseline is safe. See
-   [[Library and Blueprints]] for what loading, saving, and publishing each do.
-4. Open the Export tab. The canvas compiles as you go, validating first and listing any findings.
-   Set **Deploy from** to the system you will deploy from (Windows, or macOS / Linux).
-5. Press Download (the button names the deploy target). You get a zip of a complete working directory.
-6. Follow the steps the Export panel lists: extract the zip to its own folder and run every
-   step from there, make the SSH key, set the `deploy.tfvars` fields it names for your
-   provider, install the cloud CLI (on Windows, the `winget` command it gives; on macOS and
-   Linux, a link to its install steps) and log in, then run the deploy. `DEPLOYMENT-GUIDE.md`
-   in the export has the long version, and [[Deploying a Range]] covers each step.
+Five minutes from an empty canvas to a zip you can deploy.
+
+**1. Pick a mode.** **Defense** builds Active Directory ranges, **Offense** builds
+attack infrastructure. The switch is top left, beside the wordmark, and it only
+changes which parts the palette offers you.
+
+![The canvas toolbar: the redStackPRO wordmark, the Offense and Defense mode switch with Offense selected, an Unsaved topology dropdown, the Library, New and Duplicate buttons, the topology name field reading Untitled, a prefix field set to off, and the cloud provider selector showing GCP.](images/canvas-toolbar.png)
+
+**2. Choose your cloud** in the provider selector on the right of that toolbar.
+GCP, AWS or Azure. You can change it later; the topology is not tied to one.
+
+**3. Load a blueprint** from the top of the palette on the left. In Defense the
+GOAD group holds eight labs; **GOAD-Light** is the usual starting point, at three
+machines. In Offense, start with **redStack**.
+
+![The Blueprints section of the palette in Defense mode, showing the GOAD group expanded with eight labs: GOAD, GOAD-Light, GOAD-Mini, NHA, SCCM, DRACARYS, MINILAB and GOAD-Wazuh, each with a one-line description.](images/canvas-blueprints-defense.png)
+
+The topology appears on the canvas. GOAD-Light is two domains in one forest, with
+the trust drawn between them, three Windows machines and a jumpbox.
+
+![GOAD-Light on the canvas: a net01 network containing a sub01 subnet, which holds the sevenkingdoms domain with kingslanding, and the north domain with winterfell and castelblack, with trust arrows between the two domains, and a jumpbox below them that manages one network.](images/canvas-goad-light.png)
+
+A shipped blueprint opens read-only, so you cannot damage the baseline. Edit it and
+the canvas makes it your own copy. See [[Library and Blueprints]] for what loading,
+saving and publishing each do.
+
+**4. Open the Export tab**, top right. The canvas validates and compiles as you
+work, so the panel already knows how many files the export is and which provider
+it targets. Set **Deploy from** to the machine you will run the deploy on, since
+Windows and macOS or Linux get different scripts.
+
+![The Export panel for GOAD-Light: a WORKING DIRECTORY header reading 209 files, 966 kB, gcp, a Deploy from dropdown set to Windows, and a Download button. Below them, three numbered steps: extract it and make a key with ssh-keygen, put keys/id_ed25519.pub into deploy.tfvars as ssh_public_key, and authenticate to gcp then run deploy.ps1 in PowerShell.](images/canvas-export-panel.png)
+
+**5. Press Download.** You get a zip holding a complete working directory.
+
+**6. Follow the steps the panel lists.** It gives you the exact commands for the
+provider and the system you chose, in order. [[Deploying a Range]] walks through
+each one, and `DEPLOYMENT-GUIDE.md` inside the export is the same guide offline.
+
+If the panel shows errors rather than steps, the topology has something the
+compiler will not build. Each finding says what to fix and where; [[Validation]]
+explains how to read them.
 
 ## Skip the canvas
 

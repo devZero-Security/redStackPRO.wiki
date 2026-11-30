@@ -1,3 +1,5 @@
+<!-- markdownlint-disable MD041 -->
+
 redStackPRO ships several ranges as blueprints. Load one with **Load blueprint** (in
 Defense mode), unlock and edit it, save your copy, compile, and deploy. Each lab ships with its solution, because the solutions are operator
 validation references, not answer keys to hide.
