@@ -151,3 +151,12 @@ not restrict egress by port, only by whether a segment allows it at all (see
 Your cloud credentials never leave your machine: only the Terraform step touches
 them. The jumpbox receives an SSH key and the generated playbooks, never your cloud
 login.
+
+---
+
+This page is the orientation. When you want a piece of it in full, the reference
+manual has the detail:
+[docs/schema.md](https://github.com/devZero-Security/redStackPRO/blob/main/docs/schema.md)
+for the topology document field by field, and
+[docs/architecture.md](https://github.com/devZero-Security/redStackPRO/blob/main/docs/architecture.md)
+for how the pipeline fits together.

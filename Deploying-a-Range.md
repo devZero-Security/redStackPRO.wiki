@@ -12,34 +12,44 @@ is not in the loop once you press Download.
 > are done (see **Managing a range: status, start, stop, teardown** below), and
 > check your cloud console if a build ever fails partway through.
 
-## Check AWS quotas first (per region)
+## The sequence
 
-AWS only. On GCP, confirm a billing-enabled project and your `CPUS_ALL_REGIONS`
-quota first (see [[Providers]]), then continue at **Make an SSH key**. On Azure,
-the deploy checks VM sizes, vCPU and public IP quota, and resource providers itself
-before it applies, so register Microsoft.DevTestLab if you have not (see
-[[Cloud Prerequisites]]) and continue at **Make an SSH key**.
+1. Check your cloud quotas, below.
+2. Extract the export to its own folder.
+3. Make an SSH key.
+4. Fill in `deploy.tfvars`.
+5. Run the deploy, and watch what it prints.
+6. Follow provisioning on the jumpbox until `RUN EXITED ok=1`.
+7. Verify it.
 
-On AWS, scope your quotas for the target region before the first apply. A compile does
-not check them, and a shortfall surfaces mid-apply, after instances are up, leaving
-partial infrastructure to destroy. Each item is per region, so a new region means
-re-checking.
+Then manage or tear it down. `DEPLOYMENT-GUIDE.md` in the export is this same
+guide offline, written for the export you actually downloaded.
 
-- Elastic IPs: the default is 5 per region. A defense/AD range uses about 2, an
-  offense range about 3, so the default holds only one or two concurrent ranges.
-  Request an increase in advance.
-- vCPUs: a large AD range (for example full GOAD plus a SIEM) can exceed the default
-  running On-Demand vCPU limit. Raise it before large deploys.
-- Kali: a Kali operator needs a one-time Marketplace subscription on the account. It
-  covers every region. redStackPRO touches no account, so you subscribe once yourself.
-- Concurrent ranges: give each a distinct prefix so its host names stay
-  distinguishable. The names that must be unique in the account or region (the key
-  pair and the auto-stop IAM role and schedule) carry an automatic per-deployment
-  suffix, so ranges in one account never collide, in the same region or across
-  regions.
+## Check your quotas first
 
-See [[Providers]] for the quota table and the increase commands.
+A deploy stops on an account quota more often than on anything in your topology,
+and a shortfall surfaces mid-apply, after instances are up, leaving partial
+infrastructure to destroy. A compile does not check them.
 
+- **AWS**: scope quotas for the target region before the first apply. Elastic IPs
+  default to 5 per region, and a defense range uses about 2, an offense range
+  about 3. Running On-Demand vCPUs can also bite on a large range. Both are per
+  region, so a new region means re-checking. A Kali operator needs a one-time
+  Marketplace subscription on the account, which you do yourself.
+- **GCP**: confirm a billing-enabled project, and check `CPUS_ALL_REGIONS`, which
+  is counted across every region at once and defaults lower than people expect.
+- **Azure**: the deploy checks sizes, vCPU and public IP quota and resource
+  providers itself before it applies. Register Microsoft.DevTestLab if you have
+  not.
+
+The numbers, the quota codes and the commands to raise each one are in the
+reference manual:
+[docs/cloud-prerequisites.md](https://github.com/devZero-Security/redStackPRO/blob/main/docs/cloud-prerequisites.md).
+
+Running more than one range at once? Give each a distinct prefix so host names
+stay distinguishable. The names that must be unique per account or region, the key
+pair and the auto-stop role and schedule, already carry a per-deployment suffix, so
+ranges never collide.
 ## Extract the export
 
 Extract the download to its own folder, for example `C:\redstackpro\my-range` on

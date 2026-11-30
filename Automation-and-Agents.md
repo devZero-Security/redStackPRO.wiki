@@ -22,7 +22,8 @@ person who started it.
 - [docs/architecture.md](https://github.com/devZero-Security/redStackPRO/blob/main/docs/architecture.md),
   [docs/schema.md](https://github.com/devZero-Security/redStackPRO/blob/main/docs/schema.md) and
   [docs/validation.md](https://github.com/devZero-Security/redStackPRO/blob/main/docs/validation.md)
-  for how the pipeline fits together and what each finding means.
+  for how the pipeline fits together and what each finding means. That is the
+  same reference manual a person reads; it is complete rather than agent-specific.
 
 ## The loop
 
