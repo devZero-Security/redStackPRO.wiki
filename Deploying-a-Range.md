@@ -28,20 +28,31 @@ for the export you actually downloaded.
 
 ## Check your quotas first
 
-A deploy stops on an account quota more often than on anything in your topology,
-and a shortfall surfaces mid-apply, after instances are up, leaving partial
-infrastructure to destroy. A compile does not check them.
+A deploy stops on an account quota more often than on anything in your topology.
+Since 0.11.0 the deploy asks your account first, on every provider, and stops
+before Terraform creates anything rather than partway through an apply that
+leaves infrastructure behind. A compile still does not check: the account is
+only knowable at deploy time.
 
-- **AWS**: scope quotas for the target region before the first apply. Elastic IPs
-  default to 5 per region, and a defense range uses about 2, an offense range
-  about 3. Running On-Demand vCPUs can also bite on a large range. Both are per
-  region, so a new region means re-checking. A Kali operator needs a one-time
-  Marketplace subscription on the account, which you do yourself.
-- **GCP**: confirm a billing-enabled project, and check `CPUS_ALL_REGIONS`, which
-  is counted across every region at once and defaults lower than people expect.
+- **AWS**: the deploy checks Elastic IPs, running on-demand vCPUs, and the IAM
+  actions auto-stop needs. Elastic IPs are the one that bites first and the
+  easiest to miscount, because every NAT gateway holds one as well as every
+  public host, so a two-network offense range can spend five of the default five
+  on its own. A Kali operator needs a one-time Marketplace subscription on the
+  account, which you still do yourself.
+- **GCP**: the deploy checks the global `CPUS_ALL_REGIONS` quota, which is
+  counted across every region at once and defaults lower than people expect, so
+  moving region does not get you past it, plus the regional CPU and address
+  quotas and the APIs the generated code needs. You still need a
+  billing-enabled project.
 - **Azure**: the deploy checks sizes, vCPU and public IP quota and resource
-  providers itself before it applies. Register Microsoft.DevTestLab if you have
-  not.
+  providers, and when a size is not available to your subscription it picks one
+  that is and tells you what it changed. Register Microsoft.DevTestLab if you
+  have not.
+
+A check that cannot run, because a quota is unreadable or a CLI is missing, is a
+warning rather than a stop: it will not block a deploy that would have worked.
+`REDSTACKPRO_SKIP_PREFLIGHT=1` skips the check entirely.
 
 The numbers, the quota codes and the commands to raise each one are in the
 reference manual:
@@ -223,11 +234,15 @@ managed hosts sit on a private subnet nothing else can reach, so provisioning ru
 inside the range rather than from your laptop. Your cloud credentials stay on your
 machine throughout.
 
-On Azure, `deploy.sh` runs `azure_preflight.py` after `terraform init` and before
-`terraform apply`. If a VM size is not available to your subscription, a vCPU or
-public IP quota is short, or a resource provider is not registered, it stops before
-anything is created and prints what to change. See **The Azure preflight** in
-[[Cloud Prerequisites]].
+Every provider runs a preflight after `terraform init` and before
+`terraform apply`: `aws_preflight.py`, `gcp_preflight.py` or
+`azure_preflight.py`, each shipped in the export. If a quota is short, a
+permission is missing or a required API or resource provider is off, it stops
+before anything is created and prints what to change. On Azure, a VM size your
+subscription may not use is substituted for one it can, and the change is
+printed rather than silently applied. Each runs on its own at any time, for
+example `python aws_preflight.py .` in the export. See **The preflight checks**
+in [[Cloud Prerequisites]].
 
 `OFFENSE-BRIEFING.md` (attack infrastructure) or `DEFENSE-BRIEFING.md` (a range) in
 the export lists the credentials and what is planted where.
@@ -236,8 +251,8 @@ the export lists the credentials and what is planted where.
 
 The run opens on the redStackPRO wordmark and a title box naming the range, the
 provider and region, and the path of this run's log. Then it prints numbered phases,
-`[1/7] Terraform apply` to `[7/7] Launch provisioning on the jumpbox` on GCP and AWS,
-or eight on Azure with `[1/8] Preflight: VM sizes, quota, providers` first. Each
+`[1/8] Preflight: VM sizes, quota, providers` first on every provider, then
+`[2/8] Terraform apply` through to `[8/8] Launch provisioning on the jumpbox`. Each
 phase line carries the time it started, and each phase ends on an indented `ok` line
 with a short result. A yellow `note` line reports something the deploy did for you,
 such as filling an empty `ssh_public_key` from the key in `keys/`, or, from

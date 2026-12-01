@@ -51,15 +51,18 @@ It needs to create networks or VPCs, subnets, firewall rules or security groups,
 instances, and static or elastic IPs. An account that administers its own
 subscription, project or AWS account already can.
 
-If yours is scoped tighter, or a deploy stops on a permission or a quota, the
-exact permission lists, the quota codes that bite, the Azure resource providers
-that must be registered, the sizes each provider offers and what the Azure
-preflight checks are all in the reference manual:
+The deploy checks this for you before it creates anything, on every provider,
+so a shortfall is a message rather than a half-built range. If your identity is
+scoped tighter, or a deploy stops on a permission or a quota, the exact
+permission lists, the quota codes that bite, the Azure resource providers that
+must be registered, the sizes each provider offers and what each preflight
+checks are all in the reference manual:
 [docs/cloud-prerequisites.md](https://github.com/devZero-Security/redStackPRO/blob/main/docs/cloud-prerequisites.md).
 
 One worth knowing before you plan a big range: on GCP the cap that usually stops
 a deploy is **`CPUS_ALL_REGIONS`**, which defaults to far less than people expect
-and is counted across every region at once.
+and is counted across every region at once, so another region does not escape it.
+The GCP preflight checks it by name.
 
 ## Authenticate: AWS CLI
 
