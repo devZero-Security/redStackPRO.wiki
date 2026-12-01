@@ -46,8 +46,9 @@ with their solutions, because those are operator validation references.
 | 2 | **[[Cloud Prerequisites]]** | Cloud permissions, local tools, and auth, before you deploy |
 | 3 | **[[Concepts]]** | The canvas, the topology, and the export-only model |
 | 4 | **[[Deploying a Range]]** | The SSH key, the variables, and the deploy flow |
-| 5 | **[[Providers]]** | The GCP, AWS, Azure, Proxmox, and ESXi support matrix |
-| 6 | **[[Labs]]** | The shipped ranges and attack blueprints, what each one covers, and each range's walkthrough |
+| 5 | **[[Managing a Range]]** | Status, stop and start, operators, and teardown |
+| 6 | **[[Providers]]** | The GCP, AWS, Azure, Proxmox, and ESXi support matrix |
+| 7 | **[[Labs]]** | The shipped ranges and attack blueprints, what each one covers, and each range's walkthrough |
 
 > [!TIP]
 > Driving it from code or your own choice of agent? See **[[Automation and Agents]]**.
@@ -85,6 +86,7 @@ Or from source with Python 3.11+ and Node 24. See [[Getting Started]].
 | [[Concepts]] | Canvas, topology, export-only model |
 | [[Library and Blueprints]] | Blueprints, saving, publishing, and cloning |
 | [[Deploying a Range]] | SSH key, variables, deploy flow |
+| [[Managing a Range]] | Status, stop and start, operators, teardown |
 | [[Providers]] | Support matrix and per-provider notes |
 | [[Labs]] | The shipped ranges |
 | [[Redirectors and Cover Stories]] | The attack side |

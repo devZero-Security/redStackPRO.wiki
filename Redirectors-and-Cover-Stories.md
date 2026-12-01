@@ -63,7 +63,7 @@ than assuming them.
 > Trying to reach a machine of your own from inside the range, such as a build box
 > or a laptop? That is not a redirector path. A redirector is the inbound front door
 > for beacons. Put your own machine on the range network with the VPN access mode
-> instead, covered in [[Deploying a Range]] under "Attaching your own machine to the
+> instead, covered in [[Managing a Range]] under "Attaching your own machine to the
 > range network". It works the same whether that machine runs Windows, Linux or
 > macOS.
 

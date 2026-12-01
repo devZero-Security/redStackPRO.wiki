@@ -6,6 +6,7 @@
 - [[Concepts]]
 - [[Library and Blueprints]]
 - [[Deploying a Range]]
+- [[Managing a Range]]
 - [[Providers]]
 - [[Labs]]
 - [[Redirectors and Cover Stories]]
