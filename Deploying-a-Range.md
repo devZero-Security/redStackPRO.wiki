@@ -67,9 +67,7 @@ ranges never collide.
 Extract the download to its own folder, for example `C:\redstackpro\my-range` on
 Windows or `~/redstackpro/my-range` on macOS and Linux, and open PowerShell or a
 terminal in it. Every step on this page runs from that folder: `keys/` below is
-relative to it, and `manage.sh` runs from it after the deploy, so keep it. On
-Windows the path must not contain an apostrophe, because `deploy.ps1` cannot run
-from one.
+relative to it, and `manage.sh` runs from it after the deploy, so keep it.
 
 ## Make an SSH key
 

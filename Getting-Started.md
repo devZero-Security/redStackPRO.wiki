@@ -26,7 +26,7 @@ The canvas itself only needs Docker, or Python and Node, below.
 
 The whole canvas in one container, the API and the web app on one port:
 
-    docker compose up                    # runs the pinned 0.10.0 image, http://127.0.0.1:8000
+    docker compose up                    # runs the pinned 0.11.1 image, http://127.0.0.1:8000
     docker compose up --build            # build the image from this checkout instead
 
 Or pull the published image:
